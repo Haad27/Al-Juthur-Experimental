@@ -4,7 +4,7 @@ import React, { useEffect, useState, useMemo, useRef, useCallback, Suspense } fr
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Virtuoso, VirtuosoHandle } from "react-virtuoso";
-import { ArrowLeft, BookOpen, Search, Sparkles, ChevronRight, ChevronLeft, Copy, Languages, User, BookOpenText, ChevronUp, ChevronDown, X, Bot, Compass, Filter, Library, Check, Bookmark, BookmarkCheck, Lock, Columns2, AlertCircle, RotateCcw, Edit3, Highlighter, PenTool, Wrench, StickyNote, Trash2, WifiOff, Headphones } from "lucide-react";
+import { ArrowLeft, BookOpen, Search, Sparkles, ChevronRight, ChevronLeft, Copy, Languages, User, BookOpenText, ChevronUp, ChevronDown, X, Bot, Compass, Filter, Library, Check, Bookmark, BookmarkCheck, Lock, Columns2, AlertCircle, RotateCcw, Edit3, Highlighter, PenTool, Wrench, StickyNote, Trash2, WifiOff, Headphones, Play, Pause } from "lucide-react";
 import dynamic from "next/dynamic";
 import TafsirHorizontalReader from "@/components/tafsir/TafsirHorizontalReader";
 import { SURAHS_DATA, SurahMeta } from "@/lib/surahsData";
@@ -51,9 +51,20 @@ import InlineTranslation from "@/components/shared/InlineTranslation";
 import AlJuthurLoadingProgress from "@/components/shared/AlJuthurLoadingProgress";
 import { isTafsirMatch, filterTafsirs } from "@/lib/searchUtils";
 import TafsirAudioPlayer from "@/components/tafsir/TafsirAudioPlayer";
-import DrIsrarMediaCard from "@/components/tafsir/DrIsrarMediaCard";
+import DrIsrarMediaCard, { PlayPartRequest } from "@/components/tafsir/DrIsrarMediaCard";
 import ScholarSpotlightBanner from "@/components/tafsir/ScholarSpotlightBanner";
-import { isDrIsrarAuthor, isDrFarhatAuthor, isLectureAuthor, getScholarType } from "@/lib/scholarMedia";
+import {
+  isDrIsrarAuthor,
+  isDrFarhatAuthor,
+  isNoumanAuthor,
+  isLectureAuthor,
+  getScholarType,
+  getScholarMedia,
+  findPartIndexForAyah,
+  DIVINE_SPEECH_EPISODES,
+  getDivineSpeechEpisode,
+} from "@/lib/scholarMedia";
+import { useDrIsrarPlayer } from "@/lib/providers/DrIsrarPlayerContext";
 
 interface Author {
   id: number;
@@ -410,21 +421,71 @@ function TafsirContent() {
   const urlAyah = searchParams?.get("ayah");
   const urlSurah = searchParams?.get("surah");
   const urlAuthor = searchParams?.get("author");
+  const urlEpisode = searchParams?.get("episode");
 
   const parsedUrlAuthorId = urlAuthor && !isNaN(parseInt(urlAuthor)) ? parseInt(urlAuthor) : null;
   const parsedUrlSurahId = urlSurah && !isNaN(parseInt(urlSurah)) ? parseInt(urlSurah) : 1;
   const parsedUrlAyah = urlAyah && !isNaN(parseInt(urlAyah)) ? parseInt(urlAyah) : null;
+  const parsedUrlEpisode =
+    urlEpisode && !isNaN(parseInt(urlEpisode, 10))
+      ? Math.max(1, Math.min(DIVINE_SPEECH_EPISODES.length, parseInt(urlEpisode, 10)))
+      : 1;
 
   // Reading Mode State
   const [activeAuthor, setActiveAuthor] = useState<Author | null>(() => {
+    if (parsedUrlAuthorId === 170) {
+      return {
+        id: 170,
+        name: "The Divine Speech",
+        authorName: "Nouman Ali Khan",
+        languageId: 10,
+      };
+    }
     if (parsedUrlAuthorId) {
       return { id: parsedUrlAuthorId, name: `Tafsir #${parsedUrlAuthorId}`, languageId: 1 };
     }
     return null;
   });
-  const [activeLangName, setActiveLangName] = useState<string>("");
+  const [activeLangName, setActiveLangName] = useState<string>(() =>
+    parsedUrlAuthorId === 170 ? "Urdu" : ""
+  );
   const [activeSurah, setActiveSurah] = useState<number>(parsedUrlSurahId);
+  const [activeEpisode, setActiveEpisode] = useState<number>(parsedUrlEpisode);
   const [currentAyahIndex, setCurrentAyahIndex] = useState<number>(0);
+  const scholarPlayer = useDrIsrarPlayer();
+
+  const isDivineSpeech = !!(
+    activeAuthor && isNoumanAuthor(activeAuthor.id, activeAuthor.authorName, activeAuthor.name)
+  );
+  const currentEpisodeMeta = useMemo(() => getDivineSpeechEpisode(activeEpisode), [activeEpisode]);
+
+  const scholarOpenPlayerRef = useRef(scholarPlayer.openPlayer);
+  scholarOpenPlayerRef.current = scholarPlayer.openPlayer;
+
+  useEffect(() => {
+    if (
+      isDivineSpeech &&
+      scholarPlayer.isOpen &&
+      scholarPlayer.scholarId === "nouman" &&
+      scholarPlayer.surahNumber !== currentEpisodeMeta.episodeNumber
+    ) {
+      scholarOpenPlayerRef.current(
+        currentEpisodeMeta.episodeNumber,
+        currentEpisodeMeta.title,
+        undefined,
+        scholarPlayer.viewMode,
+        "nouman"
+      );
+    }
+  }, [
+    isDivineSpeech,
+    currentEpisodeMeta.episodeNumber,
+    currentEpisodeMeta.title,
+    scholarPlayer.isOpen,
+    scholarPlayer.scholarId,
+    scholarPlayer.surahNumber,
+    scholarPlayer.viewMode,
+  ]);
 
   useEffect(() => {
     const handleSelection = async () => {
@@ -610,7 +671,11 @@ function TafsirContent() {
 
   // Fetch Surah context & theme when surah or author changes
   useEffect(() => {
-    if (activeAuthor && activeSurah > 0) {
+    if (
+      activeAuthor &&
+      activeSurah > 0 &&
+      !isNoumanAuthor(activeAuthor.id, activeAuthor.authorName, activeAuthor.name)
+    ) {
       fetch(`/api/surah-info?surahId=${activeSurah}`)
         .then((res) => res.json())
         .then((data) => {
@@ -629,7 +694,25 @@ function TafsirContent() {
       .then((res) => res.json())
       .then((data) => {
         if (data.success && Array.isArray(data.data)) {
-          const sorted = [...data.data].sort((a, b) => {
+          const withVirtualLectures = data.data.map((lang: Language) => {
+            if (lang.name.toLowerCase() === "urdu") {
+              const authorsList = Array.isArray(lang.authors) ? [...lang.authors] : [];
+              if (!authorsList.some((a) => a.id === 170)) {
+                authorsList.push({
+                  id: 170,
+                  name: "The Divine Speech",
+                  authorName: "Nouman Ali Khan",
+                  languageId: lang.id,
+                  era: "Modern & Contemporary (19th-21st CE)",
+                  difficulty: "Beginner",
+                });
+              }
+              return { ...lang, authors: authorsList };
+            }
+            return { ...lang, authors: Array.isArray(lang.authors) ? [...lang.authors] : [] };
+          });
+
+          const sorted = [...withVirtualLectures].sort((a, b) => {
             const rankA = getLanguagePriority(a.name);
             const rankB = getLanguagePriority(b.name);
             
@@ -850,7 +933,10 @@ function TafsirContent() {
   // Fetch initial Tafsir when author or surah changes (with instant client cache)
   useEffect(() => {
     if (!activeAuthor) return;
-    if (isDrFarhatAuthor(activeAuthor.id, activeAuthor.authorName, activeAuthor.name)) {
+    if (
+      isDrFarhatAuthor(activeAuthor.id, activeAuthor.authorName, activeAuthor.name) ||
+      isNoumanAuthor(activeAuthor.id, activeAuthor.authorName, activeAuthor.name)
+    ) {
       setLoadError(null);
       setLoadingEntries(false);
       setLoadedTafsir({});
@@ -858,6 +944,20 @@ function TafsirContent() {
     }
     loadSurahTafsir(activeAuthor.id, activeSurah);
   }, [activeAuthor?.id, activeSurah, loadSurahTafsir]);
+
+  // Exclude audio/video-only series (no written verse-by-verse text) from TafsirComparePanel
+  const languagesForCompare = useMemo(
+    () =>
+      languages.map((lang) => ({
+        ...lang,
+        authors: (lang.authors || []).filter(
+          (a) =>
+            !isDrFarhatAuthor(a.id, a.authorName, a.name) &&
+            !isNoumanAuthor(a.id, a.authorName, a.name)
+        ),
+      })),
+    [languages]
+  );
 
   // We use Virtuoso now for virtualization, no need for manual infinite scroll observer.
 
@@ -904,6 +1004,25 @@ function TafsirContent() {
   }, [allAuthorsWithLang, selectedLanguage, selectedEra, selectedDifficulty, searchQuery]);
 
   const currentSurahMeta = SURAHS_DATA.find((s) => s.number === activeSurah) || SURAHS_DATA[0];
+
+  // Lecture part synchronization state for multi-part audio tafsirs (Dr. Israr Ahmed & Dr. Farhat Hashmi)
+  const [playPartRequest, setPlayPartRequest] = useState<PlayPartRequest | null>(null);
+  const [lecturePlaybackState, setLecturePlaybackState] = useState<{
+    selectedPartIndex: number;
+    isPlaying: boolean;
+  }>({ selectedPartIndex: 0, isPlaying: false });
+
+  const activeScholarMedia = useMemo(() => {
+    if (!activeAuthor) return null;
+    const scholarType = getScholarType(activeAuthor.id, activeAuthor.authorName, activeAuthor.name);
+    if (!scholarType || scholarType === "nouman") return null;
+    return getScholarMedia(
+      scholarType,
+      activeSurah,
+      currentSurahMeta.englishName,
+      currentSurahMeta.name
+    );
+  }, [activeAuthor, activeSurah, currentSurahMeta.englishName, currentSurahMeta.name]);
 
   // Handle URL params: navigate to author's surah/ayah on mount if params present
   useEffect(() => {
@@ -1093,10 +1212,41 @@ function TafsirContent() {
     }
   }, [activeSurah, targetAyahToScroll]);
 
-  // Auto-scroll the left sidebar Surah selector to the active Surah
+  // Auto-scroll the left/right sidebars to the active Surah or Episode
   useEffect(() => {
-    if (activeAuthor && activeSurah > 0) {
-      const timer = setTimeout(() => {
+    if (!activeAuthor) return;
+    const timer = setTimeout(() => {
+      if (isDivineSpeech && activeEpisode > 0) {
+        const leftEl = document.getElementById(`tafsir-episode-${activeEpisode}`);
+        if (leftEl) {
+          const asideEl = leftEl.closest("aside");
+          if (asideEl) {
+            const asideRect = asideEl.getBoundingClientRect();
+            const elRect = leftEl.getBoundingClientRect();
+            const relativeTop = elRect.top - asideRect.top + asideEl.scrollTop;
+            asideEl.scrollTo({
+              top: relativeTop - asideEl.clientHeight / 2 + leftEl.clientHeight / 2,
+              behavior: "smooth",
+            });
+          }
+        }
+        const rightEl = document.getElementById(`episode-tracker-${activeEpisode}`);
+        if (rightEl) {
+          const asideEl = rightEl.closest("aside");
+          if (asideEl) {
+            const asideRect = asideEl.getBoundingClientRect();
+            const elRect = rightEl.getBoundingClientRect();
+            const relativeTop = elRect.top - asideRect.top + asideEl.scrollTop;
+            asideEl.scrollTo({
+              top: relativeTop - asideEl.clientHeight / 2 + rightEl.clientHeight / 2,
+              behavior: "smooth",
+            });
+          }
+        }
+        return;
+      }
+
+      if (activeSurah > 0) {
         const el = document.getElementById(`tafsir-surah-${activeSurah}`);
         if (el) {
           const asideEl = el.closest("aside");
@@ -1110,14 +1260,27 @@ function TafsirContent() {
             });
           }
         }
-      }, 150);
-      return () => clearTimeout(timer);
-    }
-  }, [activeSurah, activeAuthor]);
+      }
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [activeSurah, activeEpisode, activeAuthor, isDivineSpeech]);
 
   // Save Last Read tracking whenever reading position changes
   useEffect(() => {
-    if (activeAuthor && activeSurah > 0) {
+    if (!activeAuthor) return;
+    if (isDivineSpeech) {
+      setLastReadTafsir({
+        surahId: currentEpisodeMeta.episodeNumber,
+        surahName: currentEpisodeMeta.title,
+        ayahNumber: currentEpisodeMeta.episodeNumber,
+        authorId: activeAuthor.id,
+        authorName: activeAuthor.name,
+        langName: activeLangName || "Urdu",
+        timestamp: Date.now(),
+      });
+      return;
+    }
+    if (activeSurah > 0) {
       const ayahNum = currentAyahIndex + 1;
       setLastReadTafsir({
         surahId: activeSurah,
@@ -1129,7 +1292,16 @@ function TafsirContent() {
         timestamp: Date.now(),
       });
     }
-  }, [activeAuthor, activeSurah, currentAyahIndex, currentSurahMeta.englishName, activeLangName]);
+  }, [
+    activeAuthor,
+    activeSurah,
+    currentAyahIndex,
+    currentSurahMeta.englishName,
+    activeLangName,
+    isDivineSpeech,
+    currentEpisodeMeta.episodeNumber,
+    currentEpisodeMeta.title,
+  ]);
 
   const navigateAyah = useCallback((delta: number) => {
     const nextIdx = Math.max(0, Math.min(currentSurahMeta.numberOfAyahs - 1, currentAyahIndex + delta));
@@ -1155,7 +1327,7 @@ function TafsirContent() {
         className={cn(
           "w-full max-w-full overflow-x-clip bg-background text-foreground transition-colors touch-pan-y",
           inter.className,
-          readingMode === "horizontal" ? "h-screen overflow-hidden flex flex-col" : "min-h-screen"
+          !isDivineSpeech && readingMode === "horizontal" ? "h-screen overflow-hidden flex flex-col" : "min-h-screen"
         )}
       >
         {highlightModeStyle}
@@ -1200,62 +1372,118 @@ function TafsirContent() {
 
               {/* Right Side: Topics Button, Ayah Picker Button, Book Mode Toggle & Theme Toggle */}
               <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  onClick={() => setIsTopicModalOpen(true)}
-                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-xs font-medium text-foreground transition-all shrink-0 cursor-pointer"
-                  title="Search topics & subjects in this Tafsir"
-                >
-                  <Search className="size-3.5 text-accent" />
-                  <span className="hidden xs:inline">Topics</span>
-                </button>
-                <button
-                  onClick={() => {
-                    setSelectedAuthorForWheel(activeAuthor);
-                    setSelectedLangForWheel(activeLangName);
-                    setWheelModalOpen(true);
-                  }}
-                  className="flex items-center gap-1 px-2 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-xs font-medium text-foreground transition-all shrink-0 cursor-pointer"
-                  title="Ayah Picker"
-                >
-                  <Compass className="size-3.5 text-accent" />
-                  <span className="hidden xs:inline">Picker</span>
-                </button>
+                {!isDivineSpeech && (
+                  <>
+                    <button
+                      onClick={() => setIsTopicModalOpen(true)}
+                      className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-xs font-medium text-foreground transition-all shrink-0 cursor-pointer"
+                      title="Search topics & subjects in this Tafsir"
+                    >
+                      <Search className="size-3.5 text-accent" />
+                      <span className="hidden xs:inline">Topics</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        setSelectedAuthorForWheel(activeAuthor);
+                        setSelectedLangForWheel(activeLangName);
+                        setWheelModalOpen(true);
+                      }}
+                      className="flex items-center gap-1 px-2 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-xs font-medium text-foreground transition-all shrink-0 cursor-pointer"
+                      title="Ayah Picker"
+                    >
+                      <Compass className="size-3.5 text-accent" />
+                      <span className="hidden xs:inline">Picker</span>
+                    </button>
+                  </>
+                )}
                 <ThemeToggleButton />
               </div>
             </div>
 
-            {/* Bottom Row (Mobile Only): Surah & Ayah Pickers */}
-            <div className="md:hidden flex gap-2 w-full mt-2.5">
-              <div className="relative flex-1 min-w-0">
-                <select
-                  value={activeSurah}
-                  onChange={(e) => setActiveSurah(Number(e.target.value))}
-                  className="w-full appearance-none bg-card border border-border rounded-lg px-3 py-2 text-xs text-foreground font-medium focus:outline-none focus:ring-1 focus:ring-ring pr-8 truncate"
-                >
-                  {SURAHS_DATA.map((s) => (
-                    <option key={s.number} value={s.number} className="bg-card text-foreground">
-                      {s.number}. {s.englishName}
-                    </option>
-                  ))}
-                </select>
-                <ChevronRight className="absolute right-2 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none rotate-90" />
-              </div>
+            {/* Bottom Row (Mobile Only): Episode Picker for Divine Speech OR Surah & Ayah Pickers */}
+            {isDivineSpeech ? (
+              <div className="md:hidden flex items-center gap-2 w-full mt-2.5">
+                <div className="relative flex-1 min-w-0">
+                  <select
+                    value={activeEpisode}
+                    onChange={(e) => {
+                      setActiveEpisode(Number(e.target.value));
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                    className="w-full appearance-none bg-card border border-border rounded-lg px-3 py-2 text-xs text-foreground font-medium focus:outline-none focus:ring-1 focus:ring-ring pr-8 truncate"
+                    aria-label="Select Divine Speech Episode"
+                  >
+                    {DIVINE_SPEECH_EPISODES.map((ep) => (
+                      <option key={ep.episodeNumber} value={ep.episodeNumber} className="bg-card text-foreground">
+                        {ep.title.startsWith("Ep ") ? ep.title : `${ep.episodeNumber}. ${ep.title}`} ({ep.duration})
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
+                </div>
 
-              <div className="relative w-24 shrink-0">
-                <select
-                  value={currentAyahIndex + 1}
-                  onChange={(e) => scrollToAyah(Number(e.target.value))}
-                  className="w-full appearance-none bg-card border border-border rounded-lg px-3 py-2 text-xs text-foreground font-medium focus:outline-none focus:ring-1 focus:ring-ring pr-8"
-                >
-                  {Array.from({ length: currentSurahMeta.numberOfAyahs }, (_, i) => i + 1).map((num) => (
-                    <option key={num} value={num} className="bg-card text-foreground">
-                      Ayah {num}
-                    </option>
-                  ))}
-                </select>
-                <ChevronRight className="absolute right-2 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none rotate-90" />
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveEpisode((prev) => Math.max(1, prev - 1));
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                    disabled={activeEpisode <= 1}
+                    className="px-2.5 py-2 rounded-lg border border-border bg-card hover:bg-muted text-foreground transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                    title="Previous Episode"
+                    aria-label="Previous Episode"
+                  >
+                    <ChevronLeft className="size-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveEpisode((prev) => Math.min(DIVINE_SPEECH_EPISODES.length, prev + 1));
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                    disabled={activeEpisode >= DIVINE_SPEECH_EPISODES.length}
+                    className="px-2.5 py-2 rounded-lg border border-border bg-card hover:bg-muted text-foreground transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                    title="Next Episode"
+                    aria-label="Next Episode"
+                  >
+                    <ChevronRight className="size-3.5" />
+                  </button>
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="md:hidden flex gap-2 w-full mt-2.5">
+                <div className="relative flex-1 min-w-0">
+                  <select
+                    value={activeSurah}
+                    onChange={(e) => setActiveSurah(Number(e.target.value))}
+                    className="w-full appearance-none bg-card border border-border rounded-lg px-3 py-2 text-xs text-foreground font-medium focus:outline-none focus:ring-1 focus:ring-ring pr-8 truncate"
+                  >
+                    {SURAHS_DATA.map((s) => (
+                      <option key={s.number} value={s.number} className="bg-card text-foreground">
+                        {s.number}. {s.englishName}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronRight className="absolute right-2 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none rotate-90" />
+                </div>
+
+                <div className="relative w-24 shrink-0">
+                  <select
+                    value={currentAyahIndex + 1}
+                    onChange={(e) => scrollToAyah(Number(e.target.value))}
+                    className="w-full appearance-none bg-card border border-border rounded-lg px-3 py-2 text-xs text-foreground font-medium focus:outline-none focus:ring-1 focus:ring-ring pr-8"
+                  >
+                    {Array.from({ length: currentSurahMeta.numberOfAyahs }, (_, i) => i + 1).map((num) => (
+                      <option key={num} value={num} className="bg-card text-foreground">
+                        Ayah {num}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronRight className="absolute right-2 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none rotate-90" />
+                </div>
+              </div>
+            )}
           </div>
         </div>
         {/* Layout: Sidebar + Main Content + Right Ayah Navigator */}
@@ -1312,79 +1540,126 @@ function TafsirContent() {
               {/* Sidebar Header */}
               <div className="flex items-center justify-between gap-2 pt-2 border-t border-border">
                 <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground truncate min-w-0 flex-1">
-                  Surahs (1 - 114)
+                  {isDivineSpeech
+                    ? `Episodes (1 - ${DIVINE_SPEECH_EPISODES.length})`
+                    : "Surahs (1 - 114)"}
                 </h2>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  {/* Topics Button */}
-                  <button
-                    onClick={() => setIsTopicModalOpen(true)}
-                    className="h-7 px-2 rounded-lg border border-border bg-card/60 hover:bg-muted text-xs font-medium text-foreground transition-all inline-flex items-center justify-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
-                    title="Search topics & subjects in this Tafsir"
-                  >
-                    <Search className="size-3.5 text-accent" />
-                    <span>Topics</span>
-                  </button>
-                  {/* Ayah Picker */}
-                  <button
-                    onClick={() => {
-                      setSelectedAuthorForWheel(activeAuthor);
-                      setSelectedLangForWheel(activeLangName);
-                      setWheelModalOpen(true);
-                    }}
-                    className="h-7 px-2.5 rounded-lg border border-border bg-card/60 hover:bg-muted text-xs font-medium text-foreground transition-all inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
-                    title="Open Ayah Picker"
-                  >
-                    <Compass className="size-3.5 text-accent" />
-                    <span>Ayah Picker</span>
-                  </button>
-                </div>
+                {isDivineSpeech ? (
+                  <span className="text-[11px] font-medium text-muted-foreground shrink-0">
+                    {DIVINE_SPEECH_EPISODES.length} Videos
+                  </span>
+                ) : (
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {/* Topics Button */}
+                    <button
+                      onClick={() => setIsTopicModalOpen(true)}
+                      className="h-7 px-2 rounded-lg border border-border bg-card/60 hover:bg-muted text-xs font-medium text-foreground transition-all inline-flex items-center justify-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+                      title="Search topics & subjects in this Tafsir"
+                    >
+                      <Search className="size-3.5 text-accent" />
+                      <span>Topics</span>
+                    </button>
+                    {/* Ayah Picker */}
+                    <button
+                      onClick={() => {
+                        setSelectedAuthorForWheel(activeAuthor);
+                        setSelectedLangForWheel(activeLangName);
+                        setWheelModalOpen(true);
+                      }}
+                      className="h-7 px-2.5 rounded-lg border border-border bg-card/60 hover:bg-muted text-xs font-medium text-foreground transition-all inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                      title="Open Ayah Picker"
+                    >
+                      <Compass className="size-3.5 text-accent" />
+                      <span>Ayah Picker</span>
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
             <div className="p-2 space-y-1">
-              {SURAHS_DATA.map((surah) => {
-                const isActive = surah.number === activeSurah;
-                return (
-                  <button
-                    key={surah.number}
-                    id={`tafsir-surah-${surah.number}`}
-                    onClick={() => {
-                      setActiveSurah(surah.number);
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }}
-                    onMouseEnter={() => {
-                      if (activeAuthor) {
-                        const key = `${activeAuthor.id}:${surah.number}`;
-                        if (!tafsirCacheRef.current.has(key)) {
-                          fetch(`/api/tafsir?authorId=${activeAuthor.id}&surahId=${surah.number}`)
-                            .then(r => r.json())
-                            .then(d => {
-                              if (d.success && Array.isArray(d.data)) {
-                                tafsirCacheRef.current.set(key, d.data);
-                              }
-                            })
-                            .catch(() => {});
-                        }
-                      }
-                    }}
-                    className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-left transition-all ${
-                      isActive
-                        ? "bg-muted border border-border text-foreground"
-                        : "hover:bg-muted/60 text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className={`size-6 rounded-md flex items-center justify-center text-xs font-bold ${isActive ? "bg-accent text-accent-foreground" : "bg-muted text-muted-foreground"}`}>
-                        {surah.number}
-                      </div>
-                      <div className="flex flex-col">
-                        <span className="text-sm font-semibold text-foreground">{surah.englishName}</span>
-                        <span className="text-[11px] text-muted-foreground">{surah.englishNameTranslation}</span>
-                      </div>
-                    </div>
-                    <span className={`${amiriquran.className} text-base text-reading`}>{surah.name}</span>
-                  </button>
-                );
-              })}
+              {isDivineSpeech
+                ? DIVINE_SPEECH_EPISODES.map((ep) => {
+                    const isActive = ep.episodeNumber === activeEpisode;
+                    return (
+                      <button
+                        key={ep.episodeNumber}
+                        id={`tafsir-episode-${ep.episodeNumber}`}
+                        onClick={() => {
+                          setActiveEpisode(ep.episodeNumber);
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }}
+                        className={`w-full flex items-start gap-3 px-3 py-2.5 rounded-lg text-left transition-all cursor-pointer ${
+                          isActive
+                            ? "bg-muted border border-border text-foreground"
+                            : "hover:bg-muted/60 text-muted-foreground hover:text-foreground"
+                        }`}
+                      >
+                        <div
+                          className={`size-6 mt-0.5 shrink-0 rounded-md flex items-center justify-center text-xs font-bold ${
+                            isActive ? "bg-accent text-accent-foreground" : "bg-muted text-muted-foreground"
+                          }`}
+                        >
+                          {ep.episodeNumber}
+                        </div>
+                        <div className="flex flex-col min-w-0 flex-1">
+                          <span className="text-xs font-semibold text-foreground leading-snug line-clamp-2">
+                            {ep.title}
+                          </span>
+                          <span className="text-[11px] text-muted-foreground mt-0.5">
+                            {ep.duration}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })
+                : SURAHS_DATA.map((surah) => {
+                    const isActive = surah.number === activeSurah;
+                    return (
+                      <button
+                        key={surah.number}
+                        id={`tafsir-surah-${surah.number}`}
+                        onClick={() => {
+                          setActiveSurah(surah.number);
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }}
+                        onMouseEnter={() => {
+                          if (activeAuthor) {
+                            const key = `${activeAuthor.id}:${surah.number}`;
+                            if (!tafsirCacheRef.current.has(key)) {
+                              fetch(`/api/tafsir?authorId=${activeAuthor.id}&surahId=${surah.number}`)
+                                .then((r) => r.json())
+                                .then((d) => {
+                                  if (d.success && Array.isArray(d.data)) {
+                                    tafsirCacheRef.current.set(key, d.data);
+                                  }
+                                })
+                                .catch(() => {});
+                            }
+                          }
+                        }}
+                        className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-left transition-all ${
+                          isActive
+                            ? "bg-muted border border-border text-foreground"
+                            : "hover:bg-muted/60 text-muted-foreground hover:text-foreground"
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <div
+                            className={`size-6 rounded-md flex items-center justify-center text-xs font-bold ${
+                              isActive ? "bg-accent text-accent-foreground" : "bg-muted text-muted-foreground"
+                            }`}
+                          >
+                            {surah.number}
+                          </div>
+                          <div className="flex flex-col">
+                            <span className="text-sm font-semibold text-foreground">{surah.englishName}</span>
+                            <span className="text-[11px] text-muted-foreground">{surah.englishNameTranslation}</span>
+                          </div>
+                        </div>
+                        <span className={`${amiriquran.className} text-base text-reading`}>{surah.name}</span>
+                      </button>
+                    );
+                  })}
             </div>
           </aside>
 
@@ -1392,7 +1667,7 @@ function TafsirContent() {
           <main
             className={cn(
               "flex-1 w-full min-w-0 transition-all duration-300 mx-auto",
-              readingMode === "horizontal"
+              !isDivineSpeech && readingMode === "horizontal"
                 ? "h-full flex flex-col p-2 sm:p-4 max-w-5xl overflow-hidden space-y-2"
                 : "p-4 md:p-8 space-y-8 max-w-3xl overflow-x-clip"
             )}
@@ -1408,8 +1683,28 @@ function TafsirContent() {
               </div>
             )}
 
-            {/* Surah Banner Header */}
-            {readingMode === "horizontal" ? (
+            {/* Episode Banner Header (Divine Speech) OR Surah Banner Header */}
+            {isDivineSpeech ? (
+              <div className="relative rounded-xl border border-border bg-card transition-all duration-300 overflow-hidden p-4 sm:p-6">
+                <div className="relative z-10 min-w-0 flex flex-col items-center justify-center text-center gap-1.5">
+                  <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[10px] sm:text-xs font-medium uppercase tracking-wider text-accent">
+                    <span>The Divine Speech</span>
+                    <span>•</span>
+                    <span>
+                      Episode {currentEpisodeMeta.episodeNumber} of {DIVINE_SPEECH_EPISODES.length}
+                    </span>
+                    <span>•</span>
+                    <span>{currentEpisodeMeta.duration}</span>
+                  </div>
+                  <h2 className="text-lg sm:text-xl lg:text-2xl font-extrabold text-foreground leading-tight [word-break:break-word] text-center">
+                    {currentEpisodeMeta.title}
+                  </h2>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Ustadh Nouman Ali Khan • Akhri Moujza Podcast Series
+                  </p>
+                </div>
+              </div>
+            ) : readingMode === "horizontal" ? (
               <div className="shrink-0 flex items-center justify-between gap-3 px-3.5 py-2 rounded-xl border border-border bg-card/70 backdrop-blur-sm">
                 <div className="flex items-center gap-3 min-w-0">
                   <span className="font-mushaf-uthmani text-accent text-xl leading-none shrink-0">
@@ -1487,18 +1782,31 @@ function TafsirContent() {
               </div>
             )}
 
-            {/* Authentic Scholar Multimedia Audio & Video Card (Dr. Israr Ahmed & Dr. Farhat Hashmi) */}
+            {/* Authentic Scholar Multimedia Audio & Video Card (Dr. Israr Ahmed, Dr. Farhat Hashmi, Nouman Ali Khan) */}
             {activeAuthor && isLectureAuthor(activeAuthor.id, activeAuthor.authorName, activeAuthor.name) && (
               <DrIsrarMediaCard
-                surahNumber={activeSurah}
-                surahName={currentSurahMeta.englishName}
-                arabicName={currentSurahMeta.name}
+                surahNumber={isDivineSpeech ? currentEpisodeMeta.episodeNumber : activeSurah}
+                surahName={isDivineSpeech ? currentEpisodeMeta.title : currentSurahMeta.englishName}
+                arabicName={isDivineSpeech ? undefined : currentSurahMeta.name}
                 scholarId={getScholarType(activeAuthor.id, activeAuthor.authorName, activeAuthor.name) || "israr"}
+                activeAyah={isDivineSpeech ? undefined : currentAyahIndex + 1}
+                onJumpToAyah={isDivineSpeech ? undefined : (ayahNum) => scrollToAyah(ayahNum)}
+                playPartRequest={playPartRequest}
+                onPlaybackStateChange={setLecturePlaybackState}
+                onNavigateEpisode={
+                  isDivineSpeech
+                    ? (epNum) => {
+                        setActiveEpisode(epNum);
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }
+                    : undefined
+                }
+                totalEpisodes={isDivineSpeech ? DIVINE_SPEECH_EPISODES.length : undefined}
               />
             )}
 
             {/* Context & Theme Popover / Drawer Content */}
-            {showSurahContext && surahInfo && (
+            {!isDivineSpeech && showSurahContext && surahInfo && (
               <div className={cn(
                 "p-5 sm:p-6 w-full rounded-2xl bg-popover border border-accent/40 text-sm text-foreground relative overflow-hidden animate-in fade-in slide-in-from-top-4 duration-500 text-left",
                 readingMode === "horizontal" ? "max-h-60 overflow-y-auto custom-scrollbar shrink-0" : "mt-4"
@@ -1533,7 +1841,7 @@ function TafsirContent() {
               </div>
             )}
 
-            {!(activeAuthor && isDrFarhatAuthor(activeAuthor.id, activeAuthor.authorName, activeAuthor.name)) && (
+            {!(activeAuthor && (isDrFarhatAuthor(activeAuthor.id, activeAuthor.authorName, activeAuthor.name) || isDivineSpeech)) && (
             <div className={cn("flex-1 w-full min-h-0", readingMode === "horizontal" && "flex flex-col overflow-hidden")}>
               {loadError ? (
                 activeAuthor && isLectureAuthor(activeAuthor.id, activeAuthor.authorName, activeAuthor.name) && !isOffline ? null : (
@@ -1585,6 +1893,56 @@ function TafsirContent() {
                   activeLangName={activeLangName}
                   currentSurahMeta={currentSurahMeta}
                 >
+                  {activeScholarMedia && activeScholarMedia.audioParts.length > 0 && (() => {
+                    const partIdx = findPartIndexForAyah(
+                      activeScholarMedia.audioParts,
+                      currentAyahIndex + 1
+                    );
+                    const partObj = activeScholarMedia.audioParts[partIdx];
+                    const isThisPartPlaying =
+                      lecturePlaybackState.isPlaying &&
+                      lecturePlaybackState.selectedPartIndex === partIdx;
+                    return (
+                      <div className="mb-2.5 flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-accent/30 bg-accent/10 text-xs">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Headphones size={14} className="text-accent shrink-0" />
+                          <span className="font-semibold text-foreground truncate">
+                            {activeScholarMedia.audioParts.length > 1
+                              ? `Lecture Part ${partIdx + 1} of ${activeScholarMedia.audioParts.length}`
+                              : "Full Surah Audio Lecture"}
+                            {partObj?.rangeLabel ? ` • ${partObj.rangeLabel}` : ""}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPlayPartRequest({
+                              partIndex: partIdx,
+                              ayahNumber: currentAyahIndex + 1,
+                              timestamp: Date.now(),
+                            })
+                          }
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-accent text-accent-foreground font-semibold text-[11px] hover:bg-accent/90 transition-colors cursor-pointer shrink-0"
+                        >
+                          {isThisPartPlaying ? (
+                            <>
+                              <Pause size={11} />
+                              <span>Playing</span>
+                            </>
+                          ) : (
+                            <>
+                              <Play size={11} className="fill-current" />
+                              <span>
+                                {activeScholarMedia.audioParts.length > 1
+                                  ? `Play Part ${partIdx + 1}`
+                                  : "Play Lecture"}
+                              </span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    );
+                  })()}
                   {loadedTafsir[currentAyahIndex] ? (
                     <TafsirCard 
                       key={loadedTafsir[currentAyahIndex].id || currentAyahIndex}
@@ -1595,7 +1953,7 @@ function TafsirContent() {
                       activeAuthor={activeAuthor} 
                       aiChatContext={aiChatContext} 
                       scrollToAyah={scrollToAyah}
-                      languages={languages}
+                      languages={languagesForCompare}
                       highlights={highlights}
                       notes={notes}
                       onDeleteNote={(noteId) => setNotes(prev => prev.filter(n => n.id !== noteId))}
@@ -1624,6 +1982,20 @@ function TafsirContent() {
                   }}
                   itemContent={(idx) => {
                     const entry = loadedTafsir[idx];
+                    const ayahNum = idx + 1;
+                    const startingPartIndex =
+                      activeScholarMedia && activeScholarMedia.audioParts.length > 1
+                        ? activeScholarMedia.audioParts.findIndex((p) => p.startAyah === ayahNum)
+                        : -1;
+                    const startingPart =
+                      startingPartIndex >= 0 && activeScholarMedia
+                        ? activeScholarMedia.audioParts[startingPartIndex]
+                        : null;
+                    const isStartingPartPlaying =
+                      startingPartIndex >= 0 &&
+                      lecturePlaybackState.isPlaying &&
+                      lecturePlaybackState.selectedPartIndex === startingPartIndex;
+
                     if (!entry) {
                       return (
                         <div key={`skeleton-${idx}`} className="border border-border bg-card/50 rounded-xl p-6 pb-6 animate-pulse flex flex-col gap-4">
@@ -1641,21 +2013,74 @@ function TafsirContent() {
                       );
                     }
                     return (
-                      <TafsirCard 
-                        key={entry.id || idx}
-                        entry={entry}
-                        idx={idx}
-                        activeSurah={activeSurah}
-                        activeLangName={activeLangName}
-                        activeAuthor={activeAuthor}
-                        aiChatContext={aiChatContext}
-                        scrollToAyah={scrollToAyah}
-                        languages={languages}
-                        highlights={highlights}
-                        notes={notes}
-                        onDeleteNote={(noteId) => setNotes(prev => prev.filter(n => n.id !== noteId))}
-                        onSaveNote={(saved) => setNotes(prev => [...prev, saved])}
-                      />
+                      <div key={entry.id || idx}>
+                        {startingPart && activeScholarMedia && (
+                          <div className="mb-4 mt-2 flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl border border-accent/35 bg-card shadow-sm">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <div className="size-7 rounded-lg bg-accent/10 border border-accent/25 flex items-center justify-center text-accent shrink-0">
+                                <Headphones size={14} />
+                              </div>
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <span className="text-xs font-bold text-foreground">
+                                    Lecture Part {startingPartIndex + 1} of{" "}
+                                    {activeScholarMedia.audioParts.length}
+                                  </span>
+                                  {startingPart.rangeLabel && (
+                                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-accent/10 text-accent">
+                                      Covers {startingPart.rangeLabel}
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="text-[11px] text-muted-foreground truncate">
+                                  {activeScholarMedia.scholarName} •{" "}
+                                  {startingPartIndex > 0
+                                    ? "Next lecture audio part begins at this verse"
+                                    : "First lecture audio part begins here"}
+                                </p>
+                              </div>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setPlayPartRequest({
+                                  partIndex: startingPartIndex,
+                                  ayahNumber: ayahNum,
+                                  timestamp: Date.now(),
+                                })
+                              }
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-accent text-accent-foreground font-bold text-xs shadow-sm hover:bg-accent/90 transition-colors cursor-pointer shrink-0"
+                            >
+                              {isStartingPartPlaying ? (
+                                <>
+                                  <Pause size={12} />
+                                  <span>Playing Part {startingPartIndex + 1}</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Play size={12} className="fill-current" />
+                                  <span>Play Part {startingPartIndex + 1}</span>
+                                </>
+                              )}
+                            </button>
+                          </div>
+                        )}
+                        <TafsirCard 
+                          entry={entry}
+                          idx={idx}
+                          activeSurah={activeSurah}
+                          activeLangName={activeLangName}
+                          activeAuthor={activeAuthor}
+                          aiChatContext={aiChatContext}
+                          scrollToAyah={scrollToAyah}
+                          languages={languagesForCompare}
+                          highlights={highlights}
+                          notes={notes}
+                          onDeleteNote={(noteId) => setNotes(prev => prev.filter(n => n.id !== noteId))}
+                          onSaveNote={(saved) => setNotes(prev => [...prev, saved])}
+                        />
+                      </div>
                     );
                   }}
                 />
@@ -1664,32 +2089,70 @@ function TafsirContent() {
             )}
           </main>
 
-          {/* Right Sidebar: Compact Ayah Jump Index */}
+          {/* Right Sidebar: Compact Ayah or Episode Jump Index */}
           <aside className={cn("flex-col items-center w-16 lg:w-20 shrink-0 border-l border-border bg-background/50 sticky top-0 h-screen overflow-y-auto no-scrollbar pt-3.5 pb-28", aiChatContext ? "hidden xl:flex" : "hidden md:flex")}>
             <div className="mb-4 shrink-0">
               <ThemeToggleButton />
             </div>
-            <div className="text-[9px] uppercase font-bold text-muted-foreground tracking-widest text-center mb-3">Ayahs</div>
+            <div className="text-[9px] uppercase font-bold text-muted-foreground tracking-widest text-center mb-3">
+              {isDivineSpeech ? "Ep" : "Ayahs"}
+            </div>
             <div className="flex flex-col items-center gap-2 pb-24">
-              {Array.from({ length: currentSurahMeta.numberOfAyahs }, (_, i) => i + 1).map((num) => {
-                const isCurrent = num === currentAyahIndex + 1;
-                return (
-                  <button
-                    key={num}
-                    id={`ayah-tracker-${num}`}
-                    onClick={() => scrollToAyah(num)}
-                    className={cn(
-                      "size-8 lg:size-9 rounded-full flex items-center justify-center text-[10px] lg:text-[11px] font-semibold transition-all shrink-0 border border-transparent cursor-pointer",
-                      isCurrent
-                        ? "bg-accent text-accent-foreground font-bold shadow-lg shadow-sm scale-110"
-                        : "text-muted-foreground hover:bg-accent/15 hover:text-accent"
-                    )}
-                    title={`Jump to Ayah ${num}`}
-                  >
-                    {num}
-                  </button>
-                );
-              })}
+              {isDivineSpeech
+                ? DIVINE_SPEECH_EPISODES.map((ep) => {
+                    const isCurrent = ep.episodeNumber === activeEpisode;
+                    return (
+                      <button
+                        key={ep.episodeNumber}
+                        id={`episode-tracker-${ep.episodeNumber}`}
+                        onClick={() => {
+                          setActiveEpisode(ep.episodeNumber);
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }}
+                        className={cn(
+                          "size-8 lg:size-9 rounded-full flex items-center justify-center text-[10px] lg:text-[11px] font-semibold transition-all shrink-0 border border-transparent cursor-pointer",
+                          isCurrent
+                            ? "bg-accent text-accent-foreground font-bold shadow-lg shadow-sm scale-110"
+                            : "text-muted-foreground hover:bg-accent/15 hover:text-accent"
+                        )}
+                        title={ep.title}
+                      >
+                        {ep.episodeNumber}
+                      </button>
+                    );
+                  })
+                : Array.from({ length: currentSurahMeta.numberOfAyahs }, (_, i) => i + 1).map((num) => {
+                    const isCurrent = num === currentAyahIndex + 1;
+                    const partStartIdx =
+                      activeScholarMedia && activeScholarMedia.audioParts.length > 1
+                        ? activeScholarMedia.audioParts.findIndex((p) => p.startAyah === num)
+                        : -1;
+                    return (
+                      <React.Fragment key={num}>
+                        {partStartIdx >= 0 && (
+                          <span
+                            className="px-1.5 py-0.5 mt-1 rounded bg-accent/10 border border-accent/30 text-[8px] font-bold uppercase tracking-wider text-accent select-none"
+                            title={activeScholarMedia?.audioParts[partStartIdx]?.label}
+                          >
+                            P{partStartIdx + 1}
+                          </span>
+                        )}
+                        <button
+                          id={`ayah-tracker-${num}`}
+                          onClick={() => scrollToAyah(num)}
+                          className={cn(
+                            "size-8 lg:size-9 rounded-full flex items-center justify-center text-[10px] lg:text-[11px] font-semibold transition-all shrink-0 border border-transparent cursor-pointer",
+                            isCurrent
+                              ? "bg-accent text-accent-foreground font-bold shadow-lg shadow-sm scale-110"
+                              : "text-muted-foreground hover:bg-accent/15 hover:text-accent"
+                          )}
+                          title={`Jump to Ayah ${num}`}
+                        >
+                          {num}
+                        </button>
+                      </React.Fragment>
+                    );
+                  })}
             </div>
           </aside>
         </div>
@@ -1705,7 +2168,7 @@ function TafsirContent() {
         <FloatingAskScholarButton
           onClick={() => setAiChatContext({ surah: activeSurah, ayah: currentAyahIndex + 1 })}
           label="Ask AI"
-          isVisible={!aiChatContext}
+          isVisible={!aiChatContext && !isDivineSpeech}
           className="bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] right-4 sm:right-6 md:right-[calc(4rem+1.25rem)] lg:right-[calc(5rem+1.5rem)]"
         />
 
@@ -1745,7 +2208,7 @@ function TafsirContent() {
           }}
         />
 
-        {!aiChatContext && (
+        {!aiChatContext && !isDivineSpeech && !(activeAuthor && isDrFarhatAuthor(activeAuthor.id, activeAuthor.authorName, activeAuthor.name)) && (
           <div className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] left-4 sm:left-6 md:left-[calc(16rem+1.25rem)] lg:left-[calc(18rem+1.5rem)] z-40 flex flex-col items-start gap-3 transition-all duration-200">
 
             {/* Highlight Tips Tooltip */}
@@ -2341,10 +2804,16 @@ function TafsirContent() {
             )?.author || {
               id: item.authorId,
               name: item.authorName,
-              languageId: 1,
+              languageId: isNoumanAuthor(item.authorId, undefined, item.authorName) ? 10 : 1,
             };
             setActiveAuthor(author);
-            setActiveLangName(item.langName || "");
+            setActiveLangName(item.langName || (isNoumanAuthor(item.authorId, undefined, item.authorName) ? "Urdu" : ""));
+            if (isNoumanAuthor(item.authorId, undefined, item.authorName)) {
+              setActiveEpisode(
+                Math.max(1, Math.min(DIVINE_SPEECH_EPISODES.length, item.surahId || 1))
+              );
+              return;
+            }
             setActiveSurah(item.surahId);
             setTargetAyahToScroll({ surah: item.surahId, ayah: item.ayahNumber });
             pendingScrollAyahRef.current = item.ayahNumber;
@@ -2403,6 +2872,14 @@ function TafsirContent() {
                 <div
                   key={`${language.id}-${author.id}`}
                   onClick={() => {
+                    if (isNoumanAuthor(author.id, author.authorName, author.name)) {
+                      setActiveAuthor(author);
+                      setActiveLangName(language.name);
+                      if (activeEpisode < 1 || activeEpisode > DIVINE_SPEECH_EPISODES.length) {
+                        setActiveEpisode(1);
+                      }
+                      return;
+                    }
                     setSelectedAuthorForWheel(author);
                     setSelectedLangForWheel(language.name);
                     setWheelModalOpen(true);
@@ -2468,7 +2945,7 @@ function TafsirContent() {
       </div>
 
       {/* Scholar Lecture Series (placed after Tafsir catalog books) */}
-{/* Scholar Lecture Series Spotlight Banner (Dr. Israr Ahmed & Dr. Farhat Hashmi) */}
+      {/* Scholar Lecture Series Spotlight Banner (Dr. Israr Ahmed, Dr. Farhat Hashmi & Nouman Ali Khan) */}
       <div className="max-w-7xl mx-auto px-4 md:px-8">
         <ScholarSpotlightBanner
           onSelectScholar={(authorId, langName) => {
@@ -2480,17 +2957,27 @@ function TafsirContent() {
               const fallbackAuthor: Author = {
                 id: authorId,
                 name:
-                  authorId === 160
+                  authorId === 170
+                    ? "The Divine Speech"
+                    : authorId === 160
                     ? "Taleem-ul-Quran (تعلیم القرآن)"
                     : "Bayan-ul-Quran (بیان القرآن)",
                 authorName:
-                  authorId === 160
+                  authorId === 170
+                    ? "Nouman Ali Khan"
+                    : authorId === 160
                     ? "Dr. Farhat Hashmi"
                     : "Dr. Israr Ahmad",
                 languageId: 10,
               };
               setActiveAuthor(fallbackAuthor);
               setActiveLangName(langName);
+            }
+            if (authorId === 170) {
+              if (activeEpisode < 1 || activeEpisode > DIVINE_SPEECH_EPISODES.length) {
+                setActiveEpisode(1);
+              }
+              return;
             }
             if (activeSurah <= 0) setActiveSurah(1);
           }}

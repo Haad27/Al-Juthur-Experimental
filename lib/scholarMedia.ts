@@ -5,7 +5,7 @@
  * Supports:
  *  1. Dr. Israr Ahmed (Bayan-ul-Quran)
  *  2. Dr. Farhat Hashmi (Taleem-ul-Quran / Al-Huda)
- *  3. Ustadh Nouman Ali Khan (Bayyinah - Quran Series & Divine Speech)
+ *  3. Ustadh Nouman Ali Khan (Bayyinah - The Divine Speech)
  */
 
 import israrAudioMapRaw from "./israrAudioMap.json";
@@ -13,11 +13,26 @@ import israrVideoMapRaw from "./israrVideoMap.json";
 import farhatAudioMapRaw from "./farhatAudioMap.json";
 import farhatVideoMapRaw from "./farhatVideoMap.json";
 import noumanVideoMapRaw from "./noumanVideoMap.json";
+import { SURAHS_DATA } from "./surahsData";
 
 export interface ScholarAudioPart {
+  partNumber: number;
+  totalParts: number;
   filename: string;
   url: string;
   label: string;
+  shortLabel: string;
+  rangeLabel?: string;
+  startAyah?: number;
+  endAyah?: number;
+}
+
+export interface DivineSpeechEpisode {
+  episodeNumber: number;
+  videoId: string;
+  duration: string;
+  title: string;
+  rawTitle: string;
 }
 
 export type ScholarId = "israr" | "farhat" | "nouman";
@@ -35,11 +50,14 @@ export interface ScholarMedia {
   audioUrl: string;
   audioParts: ScholarAudioPart[];
   youtubeVideoId?: string;
+  playlistId?: string;
   youtubeEmbedUrl: string;
   youtubeWatchUrl: string;
   youtubeSearchQuery: string;
   archiveBaseUrl: string;
   hasSpecificCoverage?: boolean;
+  isEpisodeSeries?: boolean;
+  episodeDuration?: string;
 }
 
 const israrAudioMap = israrAudioMapRaw as Record<string, string[]>;
@@ -55,14 +73,26 @@ const farhatVideoMap = farhatVideoMapRaw as Record<
   }
 >;
 const noumanVideoMap = noumanVideoMapRaw as {
-  divine_speech: {
-    title: string;
-    description: string;
-    episodes: { title: string; videoId: string }[];
-  };
-  juz_amma_playlist: string;
-  surahs: Record<string, { title: string; videoId: string; hasCoverage: boolean }>;
+  playlistId: string;
+  seriesTitle: string;
+  seriesSubtitle: string;
+  scholarName: string;
+  language: string;
+  episodes: DivineSpeechEpisode[];
 };
+
+export const DIVINE_SPEECH_PLAYLIST_ID =
+  noumanVideoMap.playlistId || "PLutdSTmJ7bAIufpvOMCG1w7GV2hhF1BxY";
+export const DIVINE_SPEECH_EPISODES: DivineSpeechEpisode[] = noumanVideoMap.episodes;
+
+/**
+ * Resolve a 1-based episode from The Divine Speech series, clamped to available range.
+ */
+export function getDivineSpeechEpisode(episodeNumber: number): DivineSpeechEpisode {
+  const total = DIVINE_SPEECH_EPISODES.length;
+  const clamped = Math.max(1, Math.min(total, Number.isFinite(episodeNumber) ? Math.floor(episodeNumber) : 1));
+  return DIVINE_SPEECH_EPISODES[clamped - 1];
+}
 
 export const BAYAN_UL_QURAN_PLAYLIST_ID = "PLcWR-ibc7-PJzjJrSjXu7zTe7kWFPmDd5";
 export const FARHAT_DEFAULT_PLAYLIST_ID = "PLgWtzr2mgrK2bPNdGq_90qfVFIfZPJTa9";
@@ -70,24 +100,163 @@ export const FARHAT_FALLBACK_VIDEO_ID = "wnI-BKTp_gM";
 export const ISRAR_ARCHIVE_BASE = "https://archive.org/download/BayanUlQuranByDr.IsrarAhmed";
 export const FARHAT_ARCHIVE_BASE = "https://archive.org/download/Quran-Urdu-Word-by-Word-Lafzi-Audio-by-Dr-Farhat-Hashmi";
 
-function formatIsrarPartLabel(filename: string, index: number, totalParts: number): string {
-  if (totalParts === 1) return "Full Lecture";
-  const rangeMatch = filename.match(/[\(\[]([^\)\]]+)[\)\]]/);
-  if (rangeMatch && rangeMatch[1]) {
-    const range = rangeMatch[1].replace(/TO/gi, "–").trim();
-    return `Part ${index + 1} (${range})`;
-  }
-  return `Part ${index + 1}`;
+function buildIsrarAudioParts(fileList: string[], surahNumber: number): ScholarAudioPart[] {
+  const maxAyah = SURAHS_DATA[surahNumber - 1]?.numberOfAyahs;
+  const totalParts = fileList.length;
+
+  return fileList.map((filename, index) => {
+    const partNumber = index + 1;
+    const url = `${ISRAR_ARCHIVE_BASE}/${encodeURIComponent(filename)}`;
+
+    if (totalParts === 1) {
+      const rangeLabel = maxAyah ? `Ayah 1–${maxAyah}` : undefined;
+      return {
+        partNumber: 1,
+        totalParts: 1,
+        filename,
+        url,
+        shortLabel: "Full Lecture",
+        rangeLabel,
+        label: rangeLabel ? `Full Lecture (${rangeLabel})` : "Full Lecture",
+        startAyah: 1,
+        endAyah: maxAyah,
+      };
+    }
+
+    const rangeMatch = filename.match(/[\(\[]\s*0*(\d+)\s*TO\s*(0*(\d+)|End)\s*[\)\]]/i);
+    if (rangeMatch) {
+      const startAyah = parseInt(rangeMatch[1], 10);
+      const isEnd = /end/i.test(rangeMatch[2]);
+      const endAyah = isEnd ? maxAyah : parseInt(rangeMatch[3], 10);
+      const rangeLabel = endAyah ? `Ayah ${startAyah}–${endAyah}` : `Ayah ${startAyah}–End`;
+      return {
+        partNumber,
+        totalParts,
+        filename,
+        url,
+        shortLabel: `Part ${partNumber}`,
+        rangeLabel,
+        label: `Part ${partNumber} (${rangeLabel})`,
+        startAyah,
+        endAyah,
+      };
+    }
+
+    return {
+      partNumber,
+      totalParts,
+      filename,
+      url,
+      shortLabel: `Part ${partNumber}`,
+      label: `Part ${partNumber} of ${totalParts}`,
+    };
+  });
 }
 
-function formatFarhatPartLabel(filename: string, index: number, totalParts: number): string {
-  if (totalParts === 1) return "Full Lecture";
-  // Extract ayah range e.g. "Al-baqarah1-5Translation" or "1-7"
-  const rangeMatch = filename.match(/(\d+[-–]\d+)/);
-  if (rangeMatch && rangeMatch[1]) {
-    return `Part ${index + 1} (Ayah ${rangeMatch[1]})`;
+function buildFarhatAudioParts(fileList: string[], surahNumber: number): ScholarAudioPart[] {
+  const maxAyah = SURAHS_DATA[surahNumber - 1]?.numberOfAyahs;
+  const totalParts = fileList.length;
+
+  return fileList.map((filename, index) => {
+    const partNumber = index + 1;
+    const url = `${FARHAT_ARCHIVE_BASE}/${encodeURIComponent(filename)}`;
+
+    const rangeMatch = filename.match(/(\d+)\s*[-–]\s*(\d+)/);
+    if (rangeMatch) {
+      const startAyah = parseInt(rangeMatch[1], 10);
+      const endAyah = parseInt(rangeMatch[2], 10);
+      const rangeLabel = `Ayah ${startAyah}–${endAyah}`;
+      if (totalParts === 1) {
+        return {
+          partNumber: 1,
+          totalParts: 1,
+          filename,
+          url,
+          shortLabel: "Full Lecture",
+          rangeLabel,
+          label: `Full Lecture (${rangeLabel})`,
+          startAyah,
+          endAyah,
+        };
+      }
+      return {
+        partNumber,
+        totalParts,
+        filename,
+        url,
+        shortLabel: `Part ${partNumber}`,
+        rangeLabel,
+        label: `Part ${partNumber} (${rangeLabel})`,
+        startAyah,
+        endAyah,
+      };
+    }
+
+    if (totalParts === 1) {
+      const rangeLabel = maxAyah ? `Ayah 1–${maxAyah}` : undefined;
+      return {
+        partNumber: 1,
+        totalParts: 1,
+        filename,
+        url,
+        shortLabel: "Full Lecture",
+        rangeLabel,
+        label: rangeLabel ? `Full Lecture (${rangeLabel})` : "Full Lecture",
+        startAyah: 1,
+        endAyah: maxAyah,
+      };
+    }
+
+    return {
+      partNumber,
+      totalParts,
+      filename,
+      url,
+      shortLabel: `Part ${partNumber}`,
+      label: `Part ${partNumber} of ${totalParts}`,
+    };
+  });
+}
+
+/**
+ * Finds the 0-based audio part index covering the given 1-based ayahNumber.
+ * Falls back to 0 if no range matches.
+ */
+export function findPartIndexForAyah(parts: ScholarAudioPart[], ayahNumber?: number): number {
+  if (!parts || parts.length <= 1 || !ayahNumber || ayahNumber < 1) return 0;
+  const exactIdx = parts.findIndex(
+    (p) =>
+      typeof p.startAyah === "number" &&
+      typeof p.endAyah === "number" &&
+      ayahNumber >= p.startAyah &&
+      ayahNumber <= p.endAyah
+  );
+  if (exactIdx !== -1) return exactIdx;
+
+  // Fallback for open-ended last part
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const start = parts[i].startAyah;
+    if (typeof start === "number" && ayahNumber >= start) {
+      return i;
+    }
   }
-  return `Part ${index + 1}`;
+  return 0;
+}
+
+/**
+ * Estimates a proportional [0, 0.95] offset within a part's audio for a given ayah.
+ */
+export function getEstimatedOffsetRatio(
+  part: ScholarAudioPart | undefined,
+  ayahNumber?: number
+): number {
+  if (!part || !ayahNumber || typeof part.startAyah !== "number" || typeof part.endAyah !== "number") {
+    return 0;
+  }
+  const span = Math.max(1, part.endAyah - part.startAyah + 1);
+  if (span <= 1 || ayahNumber <= part.startAyah) return 0;
+  const offset = (ayahNumber - part.startAyah) / span;
+  return Math.max(0, Math.min(0.95, offset));
 }
 
 /**
@@ -114,14 +283,24 @@ export function isDrFarhatAuthor(authorId?: number, authorName?: string, name?: 
 export function isNoumanAuthor(authorId?: number, authorName?: string, name?: string): boolean {
   if (authorId === 170 || authorId === 100170) return true;
   const combined = `${authorName || ""} ${name || ""}`.toLowerCase();
-  return combined.includes("nouman") || combined.includes("bayyinah") || combined.includes("divine speech");
+  return (
+    combined.includes("nouman") ||
+    combined.includes("numan") ||
+    combined.includes("bayyinah") ||
+    combined.includes("divine speech") ||
+    combined.includes("akhri moujza")
+  );
 }
 
 /**
  * Check if author has an authentic multimedia audio & video lecture series
  */
 export function isLectureAuthor(authorId?: number, authorName?: string, name?: string): boolean {
-  return isDrIsrarAuthor(authorId, authorName, name) || isDrFarhatAuthor(authorId, authorName, name);
+  return (
+    isDrIsrarAuthor(authorId, authorName, name) ||
+    isDrFarhatAuthor(authorId, authorName, name) ||
+    isNoumanAuthor(authorId, authorName, name)
+  );
 }
 
 /**
@@ -135,7 +314,7 @@ export function getScholarType(authorId?: number, authorName?: string, name?: st
 }
 
 /**
- * Get scholar media for a specific scholar and Surah
+ * Get scholar media for a specific scholar and Surah (or episode number for episode-based series)
  */
 export function getScholarMedia(
   scholarType: ScholarId,
@@ -146,34 +325,22 @@ export function getScholarMedia(
   const numStr = String(surahNumber);
 
   if (scholarType === "nouman") {
-    const surahData = noumanVideoMap.surahs[numStr];
-    const isJuzAmma = surahNumber >= 78 && surahNumber <= 114;
-    const hasSpecificCoverage = !!surahData?.hasCoverage;
-
-    const youtubeVideoId = surahData?.videoId || undefined;
-    const youtubeSearchQuery = `Nouman Ali Khan Surah ${surahName} Tafseer Bayyinah`;
-    const youtubeWatchUrl = youtubeVideoId
-      ? `https://www.youtube.com/watch?v=${youtubeVideoId}`
-      : isJuzAmma
-      ? `https://www.youtube.com/playlist?list=${noumanVideoMap.juz_amma_playlist}`
-      : `https://www.youtube.com/results?search_query=${encodeURIComponent(youtubeSearchQuery)}`;
-
-    const youtubeEmbedUrl = youtubeVideoId
-      ? `https://www.youtube-nocookie.com/embed/${youtubeVideoId}?autoplay=1&rel=0`
-      : isJuzAmma
-      ? `https://www.youtube-nocookie.com/embed/videoseries?list=${noumanVideoMap.juz_amma_playlist}&autoplay=1`
-      : `https://www.youtube-nocookie.com/embed/YR4B-3puOSw?autoplay=1&rel=0`;
+    const ep = getDivineSpeechEpisode(surahNumber);
+    const youtubeVideoId = ep.videoId;
+    const youtubeSearchQuery = `Nouman Ali Khan The Divine Speech ${ep.title}`;
+    const youtubeWatchUrl = `https://www.youtube.com/watch?v=${youtubeVideoId}&list=${DIVINE_SPEECH_PLAYLIST_ID}`;
+    const youtubeEmbedUrl = `https://www.youtube-nocookie.com/embed/${youtubeVideoId}?autoplay=1&rel=0`;
 
     return {
       scholarId: "nouman",
       scholarName: "Ustadh Nouman Ali Khan",
       scholarTitle: "Bayyinah Institute",
-      seriesTitle: "Quran Reflections & Divine Speech",
-      seriesSubtitle: "Linguistic Miracles, Rhetoric & Thematic Coherence",
+      seriesTitle: "The Divine Speech",
+      seriesSubtitle: "Akhri Moujza — Literary Miracle & Coherence of the Qur'an",
       portraitUrl: "/images/nouman-ali-khan.jpg",
-      surahNumber,
-      surahName,
-      arabicName,
+      surahNumber: ep.episodeNumber,
+      surahName: ep.title,
+      arabicName: undefined,
       audioUrl: "",
       audioParts: [],
       youtubeVideoId,
@@ -181,17 +348,15 @@ export function getScholarMedia(
       youtubeWatchUrl,
       youtubeSearchQuery,
       archiveBaseUrl: "",
-      hasSpecificCoverage: hasSpecificCoverage || isJuzAmma,
+      hasSpecificCoverage: true,
+      isEpisodeSeries: true,
+      episodeDuration: ep.duration,
     };
   }
 
   if (scholarType === "farhat") {
     const fileList = farhatAudioMap[numStr] || [];
-    const audioParts: ScholarAudioPart[] = fileList.map((filename, idx) => ({
-      filename,
-      url: `${FARHAT_ARCHIVE_BASE}/${encodeURIComponent(filename)}`,
-      label: formatFarhatPartLabel(filename, idx, fileList.length),
-    }));
+    const audioParts: ScholarAudioPart[] = buildFarhatAudioParts(fileList, surahNumber);
 
     const defaultFilename = fileList[0] || `P01-L001C Al-Fatihah 1-7 Translation.mp3`;
     const audioUrl = audioParts.length > 0
@@ -234,6 +399,7 @@ export function getScholarMedia(
       audioUrl,
       audioParts,
       youtubeVideoId,
+      playlistId: playlistId || undefined,
       youtubeEmbedUrl,
       youtubeWatchUrl,
       youtubeSearchQuery,
@@ -244,11 +410,7 @@ export function getScholarMedia(
 
   // Default: Dr. Israr Ahmed
   const fileList = israrAudioMap[numStr] || [];
-  const audioParts: ScholarAudioPart[] = fileList.map((filename, idx) => ({
-    filename,
-    url: `${ISRAR_ARCHIVE_BASE}/${encodeURIComponent(filename)}`,
-    label: formatIsrarPartLabel(filename, idx, fileList.length),
-  }));
+  const audioParts: ScholarAudioPart[] = buildIsrarAudioParts(fileList, surahNumber);
 
   const defaultFilename = fileList[0] || `${String(surahNumber).padStart(3, "0")}.mp3`;
   const audioUrl = audioParts.length > 0
