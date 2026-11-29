@@ -1790,6 +1790,7 @@ function TafsirContent() {
                 arabicName={isDivineSpeech ? undefined : currentSurahMeta.name}
                 scholarId={getScholarType(activeAuthor.id, activeAuthor.authorName, activeAuthor.name) || "israr"}
                 activeAyah={isDivineSpeech ? undefined : currentAyahIndex + 1}
+                isAiChatOpen={!!aiChatContext}
                 onJumpToAyah={isDivineSpeech ? undefined : (ayahNum) => scrollToAyah(ayahNum)}
                 playPartRequest={playPartRequest}
                 onPlaybackStateChange={setLecturePlaybackState}
@@ -1908,9 +1909,9 @@ function TafsirContent() {
                           <Headphones size={14} className="text-accent shrink-0" />
                           <span className="font-semibold text-foreground truncate">
                             {activeScholarMedia.audioParts.length > 1
-                              ? `Lecture Part ${partIdx + 1} of ${activeScholarMedia.audioParts.length}`
-                              : "Full Surah Audio Lecture"}
-                            {partObj?.rangeLabel ? ` • ${partObj.rangeLabel}` : ""}
+                              ? `Part ${partIdx + 1}/${activeScholarMedia.audioParts.length}`
+                              : "Full Surah Audio"}
+                            {partObj?.rangeLabel ? ` · ${partObj.rangeLabel}` : ""}
                           </span>
                         </div>
                         <button
@@ -1922,7 +1923,7 @@ function TafsirContent() {
                               timestamp: Date.now(),
                             })
                           }
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-accent text-accent-foreground font-semibold text-[11px] hover:bg-accent/90 transition-colors cursor-pointer shrink-0"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-accent text-accent-foreground font-semibold text-[11px] hover:bg-accent/90 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
                         >
                           {isThisPartPlaying ? (
                             <>
@@ -2015,29 +2016,21 @@ function TafsirContent() {
                     return (
                       <div key={entry.id || idx}>
                         {startingPart && activeScholarMedia && (
-                          <div className="mb-4 mt-2 flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl border border-accent/35 bg-card shadow-sm">
+                          <div className="mb-4 mt-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 px-3.5 sm:px-4 py-3 rounded-xl border border-accent/35 bg-card shadow-sm">
                             <div className="flex items-center gap-2.5 min-w-0">
                               <div className="size-7 rounded-lg bg-accent/10 border border-accent/25 flex items-center justify-center text-accent shrink-0">
                                 <Headphones size={14} />
                               </div>
-                              <div className="min-w-0">
-                                <div className="flex items-center gap-2 flex-wrap">
-                                  <span className="text-xs font-bold text-foreground">
-                                    Lecture Part {startingPartIndex + 1} of{" "}
-                                    {activeScholarMedia.audioParts.length}
+                              <div className="flex items-center gap-2 flex-wrap min-w-0">
+                                <span className="text-xs font-bold text-foreground whitespace-nowrap">
+                                  Part {startingPartIndex + 1} of{" "}
+                                  {activeScholarMedia.audioParts.length}
+                                </span>
+                                {startingPart.rangeLabel && (
+                                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-accent/10 text-accent whitespace-nowrap">
+                                    {startingPart.rangeLabel}
                                   </span>
-                                  {startingPart.rangeLabel && (
-                                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-accent/10 text-accent">
-                                      Covers {startingPart.rangeLabel}
-                                    </span>
-                                  )}
-                                </div>
-                                <p className="text-[11px] text-muted-foreground truncate">
-                                  {activeScholarMedia.scholarName} •{" "}
-                                  {startingPartIndex > 0
-                                    ? "Next lecture audio part begins at this verse"
-                                    : "First lecture audio part begins here"}
-                                </p>
+                                )}
                               </div>
                             </div>
 
@@ -2050,7 +2043,7 @@ function TafsirContent() {
                                   timestamp: Date.now(),
                                 })
                               }
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-accent text-accent-foreground font-bold text-xs shadow-sm hover:bg-accent/90 transition-colors cursor-pointer shrink-0"
+                              className="inline-flex items-center justify-center gap-1.5 w-full sm:w-auto px-3 py-1.5 rounded-xl bg-accent text-accent-foreground font-bold text-xs shadow-sm hover:bg-accent/90 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
                             >
                               {isStartingPartPlaying ? (
                                 <>
