@@ -175,10 +175,7 @@ export default function AlJuthurLoadingProgress({
           {/* Clean Accurate Continuous Progress Bar */}
           <div className="flex flex-col gap-1.5 w-60 mt-1">
             <div className="flex items-center justify-between w-full text-[10px] font-bold uppercase tracking-[0.2em]">
-              <span className="text-accent flex items-center gap-1.5">
-                <Loader2 size={11} className="animate-spin text-accent" />
-                <span>Loading</span>
-              </span>
+              <span className="text-accent">Loading</span>
               <span className="text-accent font-mono font-bold">{displayPercent}%</span>
             </div>
             <div className="w-full h-[3px] bg-accent/15 rounded-full relative overflow-hidden">

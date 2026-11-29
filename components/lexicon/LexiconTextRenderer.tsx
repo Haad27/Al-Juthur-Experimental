@@ -99,7 +99,7 @@ export function applyHighlightsAndNotesToHtml(
 
         const markStyle = isUnderline
           ? `background-color: transparent; border-bottom: 2.5px solid ${border}; padding-bottom: 1.5px; text-decoration: none; display: inline;`
-          : `background-color: ${bg}; border-bottom: 2px solid ${border}; border-radius: 3px; padding: 2px 4px; text-decoration: none; display: inline;`;
+          : `background-color: ${bg}; border-radius: 3px; padding: 2px 4px; text-decoration: none; display: inline;`;
 
         // Handle multi-line selections across paragraphs, titles, and Arabic snippets
         // Split on any combination of carriage returns and newlines
