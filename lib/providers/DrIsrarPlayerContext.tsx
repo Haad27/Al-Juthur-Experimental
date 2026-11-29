@@ -17,6 +17,7 @@ interface ScholarPlayerContextType {
   surahNumber: number;
   surahName: string;
   arabicName?: string;
+  partIndex: number;
   pipPos: { x: number; y: number };
   setPipPos: React.Dispatch<React.SetStateAction<{ x: number; y: number }>>;
   openPlayer: (
@@ -24,7 +25,8 @@ interface ScholarPlayerContextType {
     surahName: string,
     arabicName?: string,
     mode?: ScholarPlayerMode,
-    scholar?: ScholarId
+    scholar?: ScholarId,
+    partIdx?: number
   ) => void;
   closePlayer: () => void;
   toggleMode: () => void;
@@ -44,6 +46,7 @@ export function DrIsrarPlayerProvider({ children }: { children: React.ReactNode 
   const [surahNumber, setSurahNumber] = useState(1);
   const [surahName, setSurahName] = useState("Al-Fatihah");
   const [arabicName, setArabicName] = useState<string | undefined>("الفاتحة");
+  const [partIndex, setPartIndex] = useState(0);
   const [pipPos, setPipPos] = useState<{ x: number; y: number }>({ x: 24, y: 80 });
 
   // If user navigates away from /tafsir while docked video is playing,
@@ -59,12 +62,14 @@ export function DrIsrarPlayerProvider({ children }: { children: React.ReactNode 
     name: string,
     arName?: string,
     mode: ScholarPlayerMode = "docked",
-    scholar: ScholarId = "israr"
+    scholar: ScholarId = "israr",
+    partIdx: number = 0
   ) => {
     setSurahNumber(num);
     setSurahName(name);
     setArabicName(arName);
     setScholarId(scholar);
+    setPartIndex(partIdx);
     // If not on /tafsir, always open as floating PiP
     if (pathname !== "/tafsir") {
       setViewMode("floating");
@@ -102,6 +107,7 @@ export function DrIsrarPlayerProvider({ children }: { children: React.ReactNode 
         surahNumber,
         surahName,
         arabicName,
+        partIndex,
         pipPos,
         setPipPos,
         openPlayer,

@@ -4,7 +4,7 @@ import React, { useEffect, useState, useMemo, useRef, useCallback, Suspense } fr
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Virtuoso, VirtuosoHandle } from "react-virtuoso";
-import { ArrowLeft, BookOpen, Search, Sparkles, ChevronRight, ChevronLeft, Copy, Languages, User, BookOpenText, ChevronUp, ChevronDown, X, Bot, Compass, Filter, Library, Check, Bookmark, BookmarkCheck, Lock, Columns2, AlertCircle, RotateCcw, Edit3, Highlighter, PenTool, Wrench, StickyNote, Trash2, WifiOff, Headphones, Play, Pause } from "lucide-react";
+import { ArrowLeft, BookOpen, Search, Sparkles, ChevronRight, ChevronLeft, Copy, Languages, User, BookOpenText, ChevronUp, ChevronDown, X, Bot, Compass, Filter, Library, Check, Bookmark, BookmarkCheck, Lock, Columns2, AlertCircle, RotateCcw, Edit3, Highlighter, PenTool, Wrench, StickyNote, Trash2, WifiOff, Headphones, Play, Pause, Youtube } from "lucide-react";
 import dynamic from "next/dynamic";
 import TafsirHorizontalReader from "@/components/tafsir/TafsirHorizontalReader";
 import { SURAHS_DATA, SurahMeta } from "@/lib/surahsData";
@@ -3180,6 +3180,8 @@ function TafsirCard({
   const isPreviewInSurahOne = false;
 
   const surahMeta = SURAHS_DATA.find((s) => s.number === activeSurah);
+  const drIsrarPlayer = useDrIsrarPlayer();
+  const isDrIsrar = isDrIsrarAuthor(authorId, activeAuthor?.authorName, authorName);
 
   const savedKey = `tafsir_${authorId}_${activeSurah}_${ayahNumber}`;
   const [isSaved, setIsSaved] = useState<boolean>(() => isTafsirSaved(savedKey));
@@ -3260,6 +3262,29 @@ function TafsirCard({
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
+            {isDrIsrar && (
+              <button
+                type="button"
+                onClick={() =>
+                  drIsrarPlayer.openPlayer(
+                    activeSurah,
+                    surahMeta?.englishName || `Surah ${activeSurah}`,
+                    surahMeta?.name,
+                    "floating",
+                    "israr"
+                  )
+                }
+                className={cn(
+                  "flex items-center rounded-lg bg-accent/15 hover:bg-accent/25 border border-accent/35 text-accent transition font-medium whitespace-nowrap gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs cursor-pointer",
+                  aiChatContext && "lg:gap-1 lg:px-2 lg:text-[10px]"
+                )}
+                title="Watch Dr. Israr Ahmed Video Lecture"
+              >
+                <Youtube className={cn("shrink-0 size-3.5 text-accent", aiChatContext && "lg:size-3")} />
+                <span className={cn(aiChatContext && "lg:hidden")}>Watch Video</span>
+              </button>
+            )}
+
             <button
               onClick={handleToggleSave}
               className={cn(

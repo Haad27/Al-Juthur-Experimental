@@ -23,6 +23,7 @@ export default function DrIsrarGlobalPlayer() {
     scholarId,
     surahNumber,
     surahName,
+    partIndex,
     pipPos,
     setPipPos,
     closePlayer,
@@ -31,6 +32,10 @@ export default function DrIsrarGlobalPlayer() {
   } = useDrIsrarPlayer();
 
   const media = getScholarMedia(scholarId, surahNumber, surahName);
+  const embedUrl =
+    scholarId === "farhat" && media.playlistId && partIndex > 0
+      ? `https://www.youtube-nocookie.com/embed/videoseries?list=${media.playlistId}&index=${partIndex}&autoplay=1&rel=0`
+      : media.youtubeEmbedUrl;
 
   // Dragging state
   const [isDragging, setIsDragging] = useState(false);
@@ -170,7 +175,7 @@ export default function DrIsrarGlobalPlayer() {
             {/* Close */}
             <button
               onClick={closePlayer}
-              className="p-1 rounded-md hover:bg-red-500/20 text-muted-foreground hover:text-red-500 transition-colors cursor-pointer"
+              className="p-1 rounded-md hover:bg-destructive/15 text-muted-foreground hover:text-destructive transition-colors cursor-pointer"
               title="Close"
             >
               <X size={14} />
@@ -181,7 +186,7 @@ export default function DrIsrarGlobalPlayer() {
         {/* 16:9 Video Embed Viewport */}
         <div className="relative w-full aspect-video bg-black">
           <iframe
-            src={media.youtubeEmbedUrl}
+            src={embedUrl}
             title={`${media.scholarName} ${media.seriesTitle} ${media.isEpisodeSeries ? surahName : `Surah ${surahName}`}`}
             className="absolute inset-0 size-full border-0 pointer-events-auto"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"

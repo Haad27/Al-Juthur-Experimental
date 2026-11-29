@@ -10,21 +10,16 @@ import {
   Youtube,
   X,
   ExternalLink,
-  FastForward,
-  Rewind,
-  Sparkles,
   Minimize2,
   Layers,
   RefreshCw,
   Loader2,
-  Info,
   ChevronLeft,
   ChevronRight,
   SkipBack,
   SkipForward,
   ArrowUp,
-  Headphones,
-  Compass,
+  PanelTop,
 } from "lucide-react";
 import {
   getScholarMedia,
@@ -318,13 +313,6 @@ export default function DrIsrarMediaCard({
     }
   };
 
-  const skipSeconds = (seconds: number) => {
-    if (!audioRef.current) return;
-    const newTime = Math.min(Math.max(0, audioRef.current.currentTime + seconds), duration || 9999);
-    audioRef.current.currentTime = newTime;
-    setCurrentTime(newTime);
-  };
-
   const toggleMute = () => {
     if (!audioRef.current) return;
     audioRef.current.muted = !isMuted;
@@ -406,7 +394,7 @@ export default function DrIsrarMediaCard({
       setIsPlaying(false);
       setIsLoadingAudio(false);
     }
-    player.openPlayer(surahNumber, surahName, arabicName, mode, scholarId);
+    player.openPlayer(surahNumber, surahName, arabicName, mode, scholarId, selectedPartIndex);
   };
 
   const isDockedActive = player.isOpen && player.viewMode === "docked" && player.scholarId === scholarId;
@@ -627,259 +615,180 @@ export default function DrIsrarMediaCard({
       )}
 
       {/* =========================================================================
-          MAIN INLINE MEDIA CARD
+          MAIN INLINE MEDIA CARD (Clean, minimal, video-first)
           ========================================================================= */}
-      <div className="w-full my-4 rounded-2xl border border-border bg-card/95 shadow-sm backdrop-blur p-4 sm:p-5 transition-all">
-        <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-5">
-          {/* Portrait */}
-          <div className="relative size-16 sm:size-20 shrink-0 rounded-2xl overflow-hidden border border-accent/30 bg-accent/10 p-1 shadow-inner flex items-center justify-center">
-            <Image
-              src={media.portraitUrl}
-              alt={media.scholarName}
-              fill
-              className="object-cover rounded-xl"
-              sizes="(max-width: 640px) 64px, 80px"
-              priority
-              unoptimized
-            />
-            {isLoadingAudio && (
-              <div className="absolute inset-0 bg-background/60 backdrop-blur-[1px] flex items-center justify-center">
-                <Loader2 size={22} className="animate-spin text-accent" />
-              </div>
-            )}
-          </div>
-
-          {/* Info & Controls */}
-          <div className="flex-1 flex flex-col justify-between text-center sm:text-left min-w-0 w-full">
-            <div>
-              <div className="flex items-center justify-center sm:justify-start gap-2 flex-wrap mb-1">
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-accent/10 border border-accent/25 text-accent font-semibold text-[11px] uppercase tracking-wider">
-                  <Sparkles size={11} className="text-accent" />
-                  Authentic Lecture Series
-                </span>
-                <span className="text-[11px] text-muted-foreground font-medium">
-                  {media.seriesTitle}
-                </span>
-              </div>
-
-              <h3 className="text-base sm:text-lg font-bold text-foreground truncate">
-                {media.isEpisodeSeries
-                  ? media.surahName
-                  : `${media.scholarName} • Surah ${surahName} ${arabicName ? `(${arabicName})` : ""}`}
-              </h3>
-
-              <div className="flex items-center justify-center sm:justify-start gap-2 flex-wrap mt-1">
-                <p className="text-xs text-muted-foreground">
-                  {media.isEpisodeSeries
-                    ? `${media.scholarName} • Episode ${media.surahNumber} of ${episodeTotal}${
-                        media.episodeDuration ? ` (${media.episodeDuration})` : ""
-                      }`
-                    : totalParts > 1
-                    ? `${totalParts}-Part Audio Tafsir • Split by Ayah Range`
-                    : `${media.scholarTitle} Authentic Archive • Full Surah Audio`}
-                </p>
-
-                {currentPart?.rangeLabel && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-accent/10 border border-accent/30 text-[11px] font-semibold text-accent">
-                    <Headphones size={11} />
-                    {totalParts > 1
-                      ? `Part ${selectedPartIndex + 1} of ${totalParts} • ${currentPart.rangeLabel}`
-                      : currentPart.rangeLabel}
-                  </span>
-                )}
-              </div>
+      <div className="w-full my-4 rounded-2xl border border-border bg-card/95 shadow-sm backdrop-blur p-4 transition-all">
+        {/* Top Row: Identity + Primary Video Focus */}
+        <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <div className="relative size-12 sm:size-14 shrink-0 rounded-xl overflow-hidden border border-border bg-accent/10">
+              <Image
+                src={media.portraitUrl}
+                alt={media.scholarName}
+                fill
+                className="object-cover"
+                sizes="56px"
+                priority
+                unoptimized
+              />
+              {isLoadingAudio && (
+                <div className="absolute inset-0 bg-background/60 backdrop-blur-[1px] flex items-center justify-center">
+                  <Loader2 size={18} className="animate-spin text-accent" />
+                </div>
+              )}
             </div>
 
-            {/* ===============================================================
-                MULTI-PART LECTURE STRIP (Makes Part 1, Part 2, Part 3 unmistakable)
-               =============================================================== */}
-            {totalParts > 1 && (
-              <div className="mt-3 pt-3 border-t border-border/60 space-y-2 text-left">
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center gap-1.5 text-xs">
-                    <span className="font-bold text-foreground">
-                      Lecture Parts ({selectedPartIndex + 1}/{totalParts})
-                    </span>
-                    {currentPart?.rangeLabel && (
-                      <span className="text-muted-foreground">
-                        — Currently covering <strong className="text-accent">{currentPart.rangeLabel}</strong>
-                      </span>
-                    )}
-                  </div>
+            <div className="min-w-0 flex-1">
+              <h3 className="text-sm sm:text-base font-bold text-foreground truncate">
+                {media.isEpisodeSeries
+                  ? media.surahName
+                  : `${media.scholarName} · Surah ${surahName}`}
+              </h3>
+              <p className="text-xs text-muted-foreground truncate mt-0.5">
+                {media.isEpisodeSeries
+                  ? `${media.scholarName} · Ep ${media.surahNumber}/${episodeTotal}${
+                      media.episodeDuration ? ` · ${media.episodeDuration}` : ""
+                    }`
+                  : media.seriesTitle}
+              </p>
+            </div>
+          </div>
 
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => selectPart(selectedPartIndex - 1, isPlaying, true)}
-                      disabled={selectedPartIndex <= 0}
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-border bg-card hover:bg-muted text-[11px] font-medium text-foreground transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                      title="Previous Lecture Part"
-                    >
-                      <ChevronLeft size={12} />
-                      <span>Prev Part</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => selectPart(selectedPartIndex + 1, isPlaying, true)}
-                      disabled={selectedPartIndex >= totalParts - 1}
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-border bg-card hover:bg-muted text-[11px] font-medium text-foreground transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                      title="Next Lecture Part"
-                    >
-                      <span>Next Part</span>
-                      <ChevronRight size={12} />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Segmented Part Progress Overview Bar */}
-                <div className="flex items-center gap-1 w-full" aria-label="Lecture part segments">
-                  {media.audioParts.map((part, idx) => {
-                    const isSelected = idx === selectedPartIndex;
-                    const isPast = idx < selectedPartIndex;
-                    return (
-                      <button
-                        key={`seg-${part.filename}`}
-                        type="button"
-                        onClick={() => selectPart(idx, isPlaying)}
-                        title={part.label}
-                        className="group relative flex-1 h-2 rounded-full bg-muted overflow-hidden cursor-pointer transition-all"
-                      >
-                        <div
-                          className={cn(
-                            "h-full transition-all duration-150 rounded-full",
-                            isSelected
-                              ? "bg-accent"
-                              : isPast
-                              ? "bg-accent/45 group-hover:bg-accent/70"
-                              : "bg-transparent group-hover:bg-accent/25"
-                          )}
-                          style={{
-                            width: isSelected
-                              ? `${Math.max(12, Math.round(progressRatio * 100))}%`
-                              : isPast
-                              ? "100%"
-                              : "100%",
-                          }}
-                        />
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Scrollable Part Selector Pills */}
-                <div
-                  ref={partPillsContainerRef}
-                  className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 pt-0.5"
-                >
-                  {media.audioParts.map((part, idx) => {
-                    const isSelected = idx === selectedPartIndex;
-                    const matchesReadingAyah =
-                      typeof activeAyah === "number" && idx === matchedPartIndex && !isSelected;
-                    return (
-                      <button
-                        key={part.filename}
-                        type="button"
-                        data-part-chip={idx}
-                        onClick={() => selectPart(idx, isPlaying)}
-                        className={cn(
-                          "shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-medium transition-all cursor-pointer",
-                          isSelected
-                            ? "bg-accent text-accent-foreground border-accent font-semibold shadow-sm"
-                            : matchesReadingAyah
-                            ? "bg-accent/10 border-accent/50 text-accent hover:bg-accent/15"
-                            : "bg-card/80 border-border text-muted-foreground hover:text-foreground hover:border-accent/40"
-                        )}
-                      >
-                        <span>Part {idx + 1}</span>
-                        {part.rangeLabel && (
-                          <span
-                            className={cn(
-                              "text-[10px]",
-                              isSelected ? "text-accent-foreground/90" : "opacity-80"
-                            )}
-                          >
-                            • {part.rangeLabel.replace("Ayah ", "")}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* Audio Timeline Scrubber */}
-            {totalParts > 0 && (
-              <div className="mt-3 flex flex-col gap-1.5 w-full">
-                {/* Contextual Transition / Ayah Seek Cue Bar */}
-                {(isScrubbing || isNearPartEnd || showMismatchSwitch || estimatedSeekTime !== null) && (
-                  <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] px-0.5">
-                    {isScrubbing && nextPart && progressRatio >= 0.85 ? (
-                      <span className="text-accent font-medium">
-                        End of Part {selectedPartIndex + 1} → Continues in {nextPart.label}
-                      </span>
-                    ) : isNearPartEnd && nextPart ? (
-                      <span className="text-accent font-medium">
-                        Up next: {nextPart.label} (auto-plays next)
-                      </span>
-                    ) : showMismatchSwitch ? (
-                      <button
-                        type="button"
-                        onClick={() => selectPart(matchedPartIndex, true)}
-                        className="inline-flex items-center gap-1 text-accent hover:underline font-semibold cursor-pointer"
-                      >
-                        <Compass size={12} />
-                        <span>
-                          Reading Ayah {activeAyah} — Switch to {media.audioParts[matchedPartIndex].label}
-                        </span>
-                      </button>
-                    ) : (
-                      <span />
-                    )}
-
-                    {estimatedSeekTime !== null && Math.abs(currentTime - estimatedSeekTime) > 30 && (
-                      <button
-                        type="button"
-                        onClick={seekToEstimatedAyah}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-accent/10 hover:bg-accent/20 border border-accent/30 text-accent font-semibold text-[10px] transition-colors cursor-pointer ml-auto"
-                        title={`Estimate audio position for Ayah ${activeAyah}`}
-                      >
-                        <span>Jump near Ayah {activeAyah} (~{formatTime(estimatedSeekTime)})</span>
-                      </button>
-                    )}
-                  </div>
+          {/* Primary Video Actions */}
+          <div className="flex items-center gap-1.5 shrink-0 w-full sm:w-auto justify-end">
+            {media.isEpisodeSeries ? (
+              <>
+                {isFloatingNouman && (
+                  <button
+                    type="button"
+                    onClick={() => player.setVideoMode("docked")}
+                    className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-accent hover:bg-accent/90 text-accent-foreground font-semibold text-xs shadow-sm transition-colors cursor-pointer"
+                    title="Dock video back to page"
+                  >
+                    <Youtube size={14} />
+                    <span>Dock Video</span>
+                  </button>
                 )}
 
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-mono text-muted-foreground w-11 text-right shrink-0">
-                    {formatTime(currentTime)}
-                  </span>
-                  <input
-                    type="range"
-                    min={0}
-                    max={duration || 100}
-                    value={currentTime}
-                    onMouseDown={() => setIsScrubbing(true)}
-                    onMouseUp={() => setIsScrubbing(false)}
-                    onTouchStart={() => setIsScrubbing(true)}
-                    onTouchEnd={() => setIsScrubbing(false)}
-                    onChange={handleSeek}
-                    className="flex-1 h-1.5 bg-muted rounded-lg appearance-none cursor-pointer accent-accent"
-                    aria-label="Audio progress"
-                  />
-                  <span className="text-[10px] font-mono text-muted-foreground w-11 text-left shrink-0">
-                    {duration ? formatTime(duration) : "--:--"}
-                  </span>
-                </div>
-              </div>
-            )}
+                <button
+                  type="button"
+                  onClick={() => launchVideo("floating")}
+                  className={cn(
+                    "flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-semibold text-xs transition-colors cursor-pointer",
+                    isFloatingNouman
+                      ? "border border-border bg-card hover:bg-muted text-foreground"
+                      : "bg-accent hover:bg-accent/90 text-accent-foreground shadow-sm"
+                  )}
+                  title="Pop out Floating Video"
+                >
+                  <Layers size={14} />
+                  <span>Floating Video</span>
+                </button>
 
-            {/* Action Buttons Toolbar */}
-            <div className="flex items-center justify-between gap-2 flex-wrap pt-2.5 mt-1.5 border-t border-border/40">
-              {/* Audio controls (for Dr Israr & Dr Farhat) */}
-              {totalParts > 0 ? (
-                <div className="flex items-center gap-1 sm:gap-1.5 flex-wrap">
-                  {totalParts > 1 && (
+                <a
+                  href={activeVideoWatchUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-2 rounded-xl border border-border hover:bg-muted text-muted-foreground hover:text-foreground transition-colors inline-flex items-center"
+                  title="Open on YouTube"
+                >
+                  <ExternalLink size={14} />
+                </a>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => launchVideo("floating")}
+                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-accent hover:bg-accent/90 text-accent-foreground font-semibold text-xs shadow-sm transition-colors cursor-pointer"
+                  title={
+                    scholarId === "israr"
+                      ? "Watch Full Surah Video (Movable Popup)"
+                      : "Watch Video Lecture (Movable Popup)"
+                  }
+                >
+                  <Youtube size={14} />
+                  <span>Watch Video</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => launchVideo("docked")}
+                  className="p-2 rounded-xl border border-border bg-card hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                  title="Dock video inline"
+                >
+                  <PanelTop size={14} />
+                </button>
+
+                <a
+                  href={activeVideoWatchUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-2 rounded-xl border border-border hover:bg-muted text-muted-foreground hover:text-foreground transition-colors inline-flex items-center"
+                  title="Open on YouTube"
+                >
+                  <ExternalLink size={14} />
+                </a>
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* Bottom Section: Additional Compact Audio Player */}
+        {!media.isEpisodeSeries && totalParts > 0 && (
+          <div className="border-t border-border/50 pt-3 mt-3 space-y-2.5">
+            {/* Single Compact Audio Row */}
+            <div className="flex items-center gap-2 sm:gap-2.5">
+              <button
+                type="button"
+                onClick={togglePlay}
+                disabled={isLoadingAudio}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-muted/60 hover:bg-muted text-foreground font-medium text-xs transition-colors cursor-pointer shrink-0 disabled:opacity-80"
+                title={isPlaying ? "Pause Audio" : "Listen to Audio"}
+              >
+                {isLoadingAudio ? (
+                  <Loader2 size={13} className="animate-spin text-accent" />
+                ) : isPlaying ? (
+                  <Pause size={13} className="text-accent" />
+                ) : (
+                  <Play size={13} className="fill-current text-accent" />
+                )}
+                <span>
+                  {isLoadingAudio
+                    ? "Loading..."
+                    : isPlaying
+                    ? "Pause"
+                    : totalParts > 1
+                    ? `Part ${selectedPartIndex + 1}`
+                    : "Audio"}
+                </span>
+              </button>
+
+              <span className="text-[10px] font-mono text-muted-foreground w-10 text-right shrink-0">
+                {formatTime(currentTime)}
+              </span>
+
+              <input
+                type="range"
+                min={0}
+                max={duration || 100}
+                value={currentTime}
+                onMouseDown={() => setIsScrubbing(true)}
+                onMouseUp={() => setIsScrubbing(false)}
+                onTouchStart={() => setIsScrubbing(true)}
+                onTouchEnd={() => setIsScrubbing(false)}
+                onChange={handleSeek}
+                className="flex-1 h-1.5 bg-muted rounded-lg appearance-none cursor-pointer accent-accent min-w-[60px]"
+                aria-label="Audio progress"
+              />
+
+              <span className="text-[10px] font-mono text-muted-foreground w-10 text-left shrink-0">
+                {duration ? formatTime(duration) : "--:--"}
+              </span>
+
+              <div className="flex items-center gap-0.5 shrink-0">
+                {totalParts > 1 && (
+                  <>
                     <button
                       type="button"
                       onClick={() => selectPart(selectedPartIndex - 1, isPlaying)}
@@ -887,55 +796,8 @@ export default function DrIsrarMediaCard({
                       className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
                       title="Previous Part"
                     >
-                      <SkipBack size={14} />
+                      <SkipBack size={13} />
                     </button>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => skipSeconds(-15)}
-                    className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                    title="Rewind 15 seconds"
-                  >
-                    <Rewind size={15} />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={togglePlay}
-                    disabled={isLoadingAudio}
-                    className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-accent text-accent-foreground font-bold text-xs shadow-sm hover:bg-accent/90 transition-all cursor-pointer disabled:opacity-85"
-                  >
-                    {isLoadingAudio ? (
-                      <Loader2 size={14} className="animate-spin" />
-                    ) : isPlaying ? (
-                      <Pause size={14} />
-                    ) : (
-                      <Play size={14} className="fill-current" />
-                    )}
-                    <span>
-                      {isLoadingAudio
-                        ? "Buffering..."
-                        : isPlaying
-                        ? totalParts > 1
-                          ? `Pause Part ${selectedPartIndex + 1}`
-                          : "Pause Audio"
-                        : totalParts > 1
-                        ? `Play Part ${selectedPartIndex + 1}`
-                        : "Play Audio"}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => skipSeconds(15)}
-                    className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                    title="Forward 15 seconds"
-                  >
-                    <FastForward size={15} />
-                  </button>
-
-                  {totalParts > 1 && (
                     <button
                       type="button"
                       onClick={() => selectPart(selectedPartIndex + 1, isPlaying)}
@@ -943,118 +805,107 @@ export default function DrIsrarMediaCard({
                       className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
                       title="Next Part"
                     >
-                      <SkipForward size={14} />
+                      <SkipForward size={13} />
                     </button>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={cycleSpeed}
-                    className="px-2 py-1 rounded-lg hover:bg-muted text-[11px] font-mono font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                    title="Playback speed"
-                  >
-                    {playbackRate}x
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={toggleMute}
-                    className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                    title={isMuted ? "Unmute" : "Mute"}
-                  >
-                    {isMuted ? <VolumeX size={15} /> : <Volume2 size={15} />}
-                  </button>
-                </div>
-              ) : (
-                <div className="flex items-center gap-2">
-                  <span className="text-xs text-muted-foreground font-medium flex items-center gap-1.5">
-                    <Youtube size={15} className="text-accent" />
-                    {media.isEpisodeSeries && isFloatingNouman
-                      ? "Playing in Floating PiP window"
-                      : "Full Video Lecture via YouTube"}
-                  </span>
-                </div>
-              )}
-
-              {/* Video controls */}
-              <div className="flex items-center gap-1 sm:gap-2">
-                {media.isEpisodeSeries ? (
-                  <>
-                    {isFloatingNouman && (
-                      <button
-                        type="button"
-                        onClick={() => player.setVideoMode("docked")}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-accent/10 hover:bg-accent/20 text-accent border border-accent/30 font-semibold text-xs transition-colors cursor-pointer"
-                        title="Dock video back to page"
-                      >
-                        <Youtube size={14} />
-                        <span>Dock to Page</span>
-                      </button>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => launchVideo("floating")}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card hover:bg-muted text-foreground font-semibold text-xs transition-colors cursor-pointer"
-                      title="Pop out Floating PiP Video"
-                    >
-                      <Layers size={14} className="text-accent" />
-                      <span>Floating PiP</span>
-                    </button>
-
-                    <a
-                      href={activeVideoWatchUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-1.5 rounded-lg border border-border hover:bg-muted text-muted-foreground hover:text-foreground transition-colors inline-flex items-center"
-                      title="Open on YouTube"
-                    >
-                      <ExternalLink size={13} />
-                    </a>
-                  </>
-                ) : (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => launchVideo("docked")}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card hover:bg-muted text-foreground font-semibold text-xs transition-colors cursor-pointer"
-                      title={
-                        scholarId === "israr"
-                          ? "Watch Full Surah Video Lecture"
-                          : "Watch Video Lecture"
-                      }
-                    >
-                      <Youtube size={14} className="text-accent" />
-                      <span>{scholarId === "israr" ? "Full Surah Video" : "Watch Video"}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => launchVideo("floating")}
-                      className="p-1.5 rounded-lg border border-border hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                      title="Pop out Floating PiP Video"
-                    >
-                      <Layers size={14} className="text-accent" />
-                    </button>
-
-                    <a
-                      href={activeVideoWatchUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-1.5 rounded-lg border border-border hover:bg-muted text-muted-foreground hover:text-foreground transition-colors inline-flex items-center"
-                      title="Open on YouTube"
-                    >
-                      <ExternalLink size={13} />
-                    </a>
                   </>
                 )}
+
+                <button
+                  type="button"
+                  onClick={cycleSpeed}
+                  className="px-1.5 py-1 rounded-lg hover:bg-muted text-[11px] font-mono font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                  title="Playback speed"
+                >
+                  {playbackRate}x
+                </button>
+
+                <button
+                  type="button"
+                  onClick={toggleMute}
+                  className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                  title={isMuted ? "Unmute" : "Mute"}
+                >
+                  {isMuted ? <VolumeX size={14} /> : <Volume2 size={14} />}
+                </button>
               </div>
             </div>
 
+            {/* Clean Single-Row Part Pills */}
+            {totalParts > 1 && (
+              <div
+                ref={partPillsContainerRef}
+                className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"
+              >
+                {media.audioParts.map((part, idx) => {
+                  const isSelected = idx === selectedPartIndex;
+                  return (
+                    <button
+                      key={part.filename}
+                      type="button"
+                      data-part-chip={idx}
+                      onClick={() => selectPart(idx, isPlaying)}
+                      className={cn(
+                        "shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] transition-all cursor-pointer",
+                        isSelected
+                          ? "bg-accent/15 border-accent/50 text-accent font-semibold"
+                          : "border-border/70 text-muted-foreground hover:text-foreground hover:border-accent/40"
+                      )}
+                    >
+                      <span>Part {idx + 1}</span>
+                      {part.rangeLabel && (
+                        <span className="opacity-75 text-[10px]">
+                          · {part.rangeLabel.replace("Ayah ", "")}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Single Quiet Contextual Cue Line (Only shown when relevant) */}
+            {(isScrubbing && nextPart && progressRatio >= 0.85) ||
+            (isNearPartEnd && nextPart) ||
+            showMismatchSwitch ||
+            (estimatedSeekTime !== null && Math.abs(currentTime - estimatedSeekTime) > 30) ? (
+              <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] px-0.5">
+                {isScrubbing && nextPart && progressRatio >= 0.85 ? (
+                  <span className="text-accent font-medium">
+                    Continues in {nextPart.label}
+                  </span>
+                ) : isNearPartEnd && nextPart ? (
+                  <span className="text-accent font-medium">
+                    Next: {nextPart.label}
+                  </span>
+                ) : showMismatchSwitch ? (
+                  <button
+                    type="button"
+                    onClick={() => selectPart(matchedPartIndex, true)}
+                    className="text-accent hover:underline font-medium cursor-pointer"
+                  >
+                    Ayah {activeAyah} → {media.audioParts[matchedPartIndex].shortLabel}
+                  </button>
+                ) : (
+                  <span />
+                )}
+
+                {estimatedSeekTime !== null && Math.abs(currentTime - estimatedSeekTime) > 30 && (
+                  <button
+                    type="button"
+                    onClick={seekToEstimatedAyah}
+                    className="text-accent hover:underline font-medium cursor-pointer ml-auto"
+                    title={`Estimate audio position for Ayah ${activeAyah}`}
+                  >
+                    ~Ayah {activeAyah} ({formatTime(estimatedSeekTime)})
+                  </button>
+                )}
+              </div>
+            ) : null}
+
             {/* Audio error banner with retry */}
             {audioError && (
-              <div className="mt-2 p-2.5 rounded-xl bg-destructive/10 border border-destructive/30 text-destructive text-xs flex items-center justify-between gap-2 animate-in fade-in">
-                <span>Network stream interrupted. Click to retry connection.</span>
+              <div className="p-2.5 rounded-xl bg-destructive/10 border border-destructive/30 text-destructive text-xs flex items-center justify-between gap-2 animate-in fade-in">
+                <span>Audio stream interrupted.</span>
                 <button
                   type="button"
                   onClick={retryAudioStream}
@@ -1067,62 +918,24 @@ export default function DrIsrarMediaCard({
               </div>
             )}
           </div>
-        </div>
-
-        {/* Informative Note for User */}
-        <div className="mt-4 pt-3 border-t border-border/60 flex items-center justify-between gap-2 flex-wrap text-[11px] text-muted-foreground">
-          <div className="flex items-center gap-2 min-w-0">
-            <Info size={13} className="text-accent shrink-0" />
-            <span>
-              {media.isEpisodeSeries ? (
-                <>
-                  <strong>The Divine Speech Series:</strong> Select any of the {episodeTotal} episodes from the episode list, or pop out a movable floating window to listen while reading the Qur&apos;an.
-                </>
-              ) : totalParts > 1 ? (
-                <>
-                  <strong>Verse-Synced Audio Parts:</strong> Audio is divided into{" "}
-                  <strong>{totalParts} parts</strong> by Ayah range and stays accessible in a compact bottom bar as you scroll down the Surah.
-                </>
-              ) : (
-                <>
-                  <strong>Authentic Lecture Series:</strong> Listen to the audio lecture while scrolling through any verse, or open the video in split-screen / PiP.
-                </>
-              )}
-            </span>
-          </div>
-
-          {!media.isEpisodeSeries && totalParts > 1 && onJumpToAyah && typeof currentPart?.startAyah === "number" && (
-            <button
-              type="button"
-              onClick={() => onJumpToAyah(currentPart.startAyah!)}
-              className="text-accent hover:underline font-semibold cursor-pointer shrink-0"
-            >
-              Go to {currentPart.rangeLabel} ↓
-            </button>
-          )}
-        </div>
+        )}
       </div>
 
       {/* =========================================================================
-          FULL LECTURE PARTS DIRECTORY (For Audio-Only Series like Dr. Farhat Hashmi)
+          LESSONS DIRECTORY (For Audio-First Series like Dr. Farhat Hashmi)
           ========================================================================= */}
       {scholarId === "farhat" && totalParts > 1 && (
-        <div className="w-full my-4 rounded-2xl border border-border bg-card/80 p-4 sm:p-5 space-y-3">
-          <div className="flex items-center justify-between gap-2 border-b border-border pb-2.5">
-            <div>
-              <h4 className="text-xs sm:text-sm font-bold text-foreground">
-                All Lecture Parts — Surah {surahName} ({totalParts} Lessons)
-              </h4>
-              <p className="text-[11px] text-muted-foreground">
-                Select any lesson below to listen directly by Ayah range
-              </p>
-            </div>
-            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-accent/10 border border-accent/25 text-accent">
+        <div className="w-full my-4 rounded-2xl border border-border bg-card/80 p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2 border-b border-border pb-2">
+            <h4 className="text-xs sm:text-sm font-bold text-foreground">
+              Lessons ({totalParts})
+            </h4>
+            <span className="text-[11px] font-semibold text-accent">
               Part {selectedPartIndex + 1} Active
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[460px] overflow-y-auto custom-scrollbar pr-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[420px] overflow-y-auto custom-scrollbar pr-1">
             {media.audioParts.map((part, idx) => {
               const isSelected = idx === selectedPartIndex;
               return (
@@ -1131,7 +944,7 @@ export default function DrIsrarMediaCard({
                   type="button"
                   onClick={() => selectPart(idx, true)}
                   className={cn(
-                    "flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl border text-left transition-all cursor-pointer",
+                    "flex items-center justify-between gap-3 px-3 py-2 rounded-xl border text-left transition-all cursor-pointer",
                     isSelected
                       ? "bg-accent/10 border-accent text-foreground shadow-sm"
                       : "bg-card border-border hover:border-accent/40 hover:bg-muted/50 text-foreground"
@@ -1140,13 +953,13 @@ export default function DrIsrarMediaCard({
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div
                       className={cn(
-                        "size-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0",
+                        "size-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0",
                         isSelected
                           ? "bg-accent text-accent-foreground"
                           : "bg-muted text-muted-foreground"
                       )}
                     >
-                      {isSelected && isPlaying ? <Pause size={12} /> : idx + 1}
+                      {isSelected && isPlaying ? <Pause size={11} /> : idx + 1}
                     </div>
                     <div className="min-w-0">
                       <div className="text-xs font-semibold truncate">{part.shortLabel}</div>
@@ -1175,7 +988,7 @@ export default function DrIsrarMediaCard({
       )}
 
       {/* =========================================================================
-          PERSISTENT STICKY BOTTOM LECTURE BAR (Visible when user scrolls down to e.g. Ayah 50)
+          PERSISTENT STICKY BOTTOM LECTURE BAR (Visible when user scrolls down)
           ========================================================================= */}
       {showFloatingMiniBar && (
         <div className="fixed z-40 bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] left-3 right-3 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:w-[min(88vw,580px)] rounded-2xl border border-border bg-card/95 backdrop-blur-md shadow-xl overflow-hidden animate-in fade-in duration-200">
@@ -1199,7 +1012,7 @@ export default function DrIsrarMediaCard({
           <div className="px-3 py-2 flex items-center justify-between gap-2.5">
             {/* Left: Scholar + Part & Ayah Info */}
             <div className="flex items-center gap-2.5 min-w-0 flex-1">
-              <div className="relative size-9 rounded-xl overflow-hidden border border-accent/30 shrink-0 bg-accent/10">
+              <div className="relative size-9 rounded-xl overflow-hidden border border-border shrink-0 bg-accent/10">
                 <Image
                   src={media.portraitUrl}
                   alt={media.scholarName}
@@ -1232,7 +1045,7 @@ export default function DrIsrarMediaCard({
                       onClick={() => selectPart(matchedPartIndex, true)}
                       className="text-accent font-semibold hover:underline truncate cursor-pointer"
                     >
-                      • Switch to {media.audioParts[matchedPartIndex].shortLabel} (
+                      • {media.audioParts[matchedPartIndex].shortLabel} (
                       {media.audioParts[matchedPartIndex].rangeLabel?.replace("Ayah ", "")})
                     </button>
                   ) : estimatedSeekTime !== null && Math.abs(currentTime - estimatedSeekTime) > 30 ? (
@@ -1250,7 +1063,7 @@ export default function DrIsrarMediaCard({
               </div>
             </div>
 
-            {/* Right: Transport Controls */}
+            {/* Right: Transport & Pop-out Video Controls */}
             <div className="flex items-center gap-1 shrink-0">
               {totalParts > 1 && (
                 <button
@@ -1297,11 +1110,11 @@ export default function DrIsrarMediaCard({
 
               <button
                 type="button"
-                onClick={cycleSpeed}
-                className="hidden sm:inline-flex px-1.5 py-1 rounded-lg hover:bg-muted text-[10px] font-mono font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                title="Playback Speed"
+                onClick={() => launchVideo("floating")}
+                className="p-1.5 rounded-lg hover:bg-muted text-accent transition-colors cursor-pointer"
+                title="Pop out Video"
               >
-                {playbackRate}x
+                <Youtube size={14} />
               </button>
 
               <button
