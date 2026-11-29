@@ -638,11 +638,17 @@ const AyahRow = React.memo(({
           )}
         </div>
         <button
-          onClick={() => onOpenTafsirPicker(surahNumber, ayah.numberInSurah)}
+          onClick={() => {
+            setPulseAi(false);
+            if (typeof window !== "undefined") {
+              localStorage.setItem("ayah_ai_seen", "true");
+            }
+            onOpenAiChat(surahNumber, ayah.numberInSurah);
+          }}
           className="p-2 rounded-full hover:bg-muted transition-colors cursor-pointer inline-flex items-center justify-center"
-          title="Read Tafsir"
+          title="Ask AI"
         >
-          <ScrollText className="text-accent hover:text-accent" size={18} />
+          <Bot className="text-accent hover:text-accent" size={18} />
         </button>
         <Link
           href={`/lexicon?surah=${surahNumber}&ayah=${ayah.numberInSurah}`}
@@ -775,21 +781,15 @@ const AyahRow = React.memo(({
               </div>
             ) : null}
 
-            {/* Actions: AI Chat & Footnotes */}
+            {/* Actions: Tafsir & Footnotes */}
             <div className="mt-4 mb-1 flex flex-wrap items-center gap-2.5">
               <button
-                onClick={() => {
-                  setPulseAi(false);
-                  if (typeof window !== "undefined") {
-                    localStorage.setItem("ayah_ai_seen", "true");
-                  }
-                  onOpenAiChat(surahNumber, ayah.numberInSurah);
-                }}
+                onClick={() => onOpenTafsirPicker(surahNumber, ayah.numberInSurah)}
                 className="group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-card/70 hover:bg-accent/10 border border-accent/35 hover:border-accent/80 opacity-75 hover:opacity-100 transition-all cursor-pointer shadow-sm"
               >
-                <Bot size={14} className="text-accent group-hover:text-accent transition-colors" />
+                <ScrollText size={14} className="text-accent group-hover:text-accent transition-colors" />
                 <span className="text-[11px] font-semibold tracking-wide text-accent group-hover:text-foreground transition-colors">
-                  Ask AI
+                  Read Tafsir
                 </span>
               </button>
 
