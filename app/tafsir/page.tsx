@@ -850,6 +850,12 @@ function TafsirContent() {
   // Fetch initial Tafsir when author or surah changes (with instant client cache)
   useEffect(() => {
     if (!activeAuthor) return;
+    if (isDrFarhatAuthor(activeAuthor.id, activeAuthor.authorName, activeAuthor.name)) {
+      setLoadError(null);
+      setLoadingEntries(false);
+      setLoadedTafsir({});
+      return;
+    }
     loadSurahTafsir(activeAuthor.id, activeSurah);
   }, [activeAuthor?.id, activeSurah, loadSurahTafsir]);
 
@@ -1527,8 +1533,10 @@ function TafsirContent() {
               </div>
             )}
 
+            {!(activeAuthor && isDrFarhatAuthor(activeAuthor.id, activeAuthor.authorName, activeAuthor.name)) && (
             <div className={cn("flex-1 w-full min-h-0", readingMode === "horizontal" && "flex flex-col overflow-hidden")}>
               {loadError ? (
+                activeAuthor && isLectureAuthor(activeAuthor.id, activeAuthor.authorName, activeAuthor.name) && !isOffline ? null : (
                 <div className="flex flex-col items-center justify-center p-8 sm:p-12 text-center my-12 border border-border/40 rounded-2xl bg-card/60 backdrop-blur max-w-lg mx-auto shadow-sm animate-in fade-in duration-300">
                   <div className={cn(
                     "w-12 h-12 rounded-full flex items-center justify-center mb-4",
@@ -1552,6 +1560,7 @@ function TafsirContent() {
                     Retry Loading
                   </button>
                 </div>
+                )
               ) : loadingEntries || Object.keys(loadedTafsir).length === 0 || (loadedTafsir[0] && loadedTafsir[0].authorId !== activeAuthor.id) ? (
                 <AlJuthurLoadingProgress
                   key={`tafsir-loader-${activeAuthor?.id ?? "none"}-${activeSurah}`}
@@ -1652,6 +1661,7 @@ function TafsirContent() {
                 />
               )}
             </div>
+            )}
           </main>
 
           {/* Right Sidebar: Compact Ayah Jump Index */}
@@ -2470,18 +2480,14 @@ function TafsirContent() {
               const fallbackAuthor: Author = {
                 id: authorId,
                 name:
-                  authorId === 170
-                    ? "Quran Series & Divine Speech"
-                    : authorId === 160
+                  authorId === 160
                     ? "Taleem-ul-Quran (تعلیم القرآن)"
                     : "Bayan-ul-Quran (بیان القرآن)",
                 authorName:
-                  authorId === 170
-                    ? "Ustadh Nouman Ali Khan"
-                    : authorId === 160
+                  authorId === 160
                     ? "Dr. Farhat Hashmi"
                     : "Dr. Israr Ahmad",
-                languageId: authorId === 170 ? 1 : 10,
+                languageId: 10,
               };
               setActiveAuthor(fallbackAuthor);
               setActiveLangName(langName);

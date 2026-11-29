@@ -174,9 +174,9 @@ const getTafsirLibrary = unstable_cache(
       { id: 100203, name: "The Noble Quran (Interpretation & Notes)", authorName: "Muhammad Taqi-ud-Din al-Hilali & Muhammad Muhsin Khan", languageId: 3, era: "Modern & Contemporary (19th-21st CE)", tags: [] },
       { id: 100149, name: "Bridges’ Translation (Linguistic & Qira'at Notes)", authorName: "Fadel Soliman", languageId: 3, era: "Modern & Contemporary (19th-21st CE)", tags: [] },
       { id: 100085, name: "The Quran (Oxford World's Classics)", authorName: "M.A.S. Abdel Haleem", languageId: 3, era: "Modern & Contemporary (19th-21st CE)", tags: [] },
-      { id: 170, name: "Quran Reflections & Divine Speech", authorName: "Ustadh Nouman Ali Khan", languageId: 3, era: "Modern & Contemporary (19th-21st CE)", tags: [] },
       
       // Urdu (languageId: 10)
+      { id: 160, name: "Taleem-ul-Quran (تعلیم القرآن)", authorName: "Dr. Farhat Hashmi", languageId: 10, era: "Modern & Contemporary (19th-21st CE)", tags: [] },
       { id: 100097, name: "Tafheem-ul-Quran (تفہیم القرآن)", authorName: "Syed Abul A'la Maududi", languageId: 10, era: "Modern & Contemporary (19th-21st CE)", tags: [] },
       { id: 100831, name: "Tafheem-ul-Quran (Roman Urdu)", authorName: "Sayyid Abul Ala Maududi", languageId: 10, era: "Modern & Contemporary (19th-21st CE)", tags: [] },
       { id: 100151, name: "Aasan Tarjuma Quran (آسان ترجمہ قرآن مع تفسیری حواشی)", authorName: "Mufti Muhammad Taqi Usmani", languageId: 10, era: "Modern & Contemporary (19th-21st CE)", tags: [] },
@@ -217,7 +217,7 @@ const getTafsirLibrary = unstable_cache(
       authors: authorsByLang[l.id] || []
     }));
   },
-  ['tafsir-library-v17'],
+  ['tafsir-library-v19'],
   { revalidate: 2592000 } // 30 days
 );
 

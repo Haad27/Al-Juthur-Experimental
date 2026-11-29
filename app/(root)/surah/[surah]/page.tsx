@@ -97,7 +97,7 @@ export default async function SurahPage({
 
   const ayahParam = typeof resolvedSearchParams?.ayah === "string" ? resolvedSearchParams.ayah : null;
   const juzParam = typeof resolvedSearchParams?.juz === "string" ? resolvedSearchParams.juz : null;
-  const editionParam = typeof resolvedSearchParams?.trans === "string" ? resolvedSearchParams.trans : "en.sahih";
+  const editionParam = typeof resolvedSearchParams?.trans === "string" ? resolvedSearchParams.trans : "203";
 
   // 1. Fetch Surah metadata directly from local memory
   const surahMetadata = SURAHS_DATA.find(s => s.number === surahNumber) || {

@@ -61,7 +61,7 @@ export async function GET(req: NextRequest) {
   const surahNumber = Number(searchParams.get("surah"));
   const start = Number(searchParams.get("start") || "1"); // 1-based ayah number
   const count = Number(searchParams.get("count") || "20");
-  const edition = searchParams.get("edition") || "20";
+  const edition = searchParams.get("edition") || "203";
 
   if (!surahNumber || isNaN(surahNumber) || surahNumber < 1 || surahNumber > 114) {
     return NextResponse.json({ error: "Invalid surah number" }, { status: 400 });

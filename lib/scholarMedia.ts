@@ -121,7 +121,7 @@ export function isNoumanAuthor(authorId?: number, authorName?: string, name?: st
  * Check if author has an authentic multimedia audio & video lecture series
  */
 export function isLectureAuthor(authorId?: number, authorName?: string, name?: string): boolean {
-  return isDrIsrarAuthor(authorId, authorName, name) || isDrFarhatAuthor(authorId, authorName, name) || isNoumanAuthor(authorId, authorName, name);
+  return isDrIsrarAuthor(authorId, authorName, name) || isDrFarhatAuthor(authorId, authorName, name);
 }
 
 /**

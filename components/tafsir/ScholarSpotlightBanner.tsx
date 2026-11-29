@@ -24,13 +24,6 @@ export default function ScholarSpotlightBanner({ onSelectScholar }: ScholarSpotl
       langName: "Urdu",
       image: "/images/dr-farhat-hashmi.jpg",
     },
-    {
-      id: 170, // Ustadh Nouman Ali Khan
-      name: "Nouman Ali Khan",
-      series: "Quran Series & Divine Speech",
-      langName: "English",
-      image: "/images/nouman-ali-khan.jpg",
-    },
   ];
 
   return (
@@ -47,7 +40,7 @@ export default function ScholarSpotlightBanner({ onSelectScholar }: ScholarSpotl
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         {scholars.map((s) => (
           <button
             key={s.id}

@@ -103,7 +103,7 @@ export const GlobalStateProvider: React.FC<React.PropsWithChildren<{}>> = ({
   const [showWbw, setShowWbw] = useState(true);
   const [translationEdition, setTranslationEditionState] = useState(() => {
     if (typeof window !== "undefined") {
-      const match = document.cookie.match(/(?:^|; )trans=([^;]*)/);
+      const match = document.cookie.match(/(?:^|; )trans_v2=([^;]*)/);
       return match ? decodeURIComponent(match[1]) : "203";
     }
     return "203";
@@ -112,7 +112,7 @@ export const GlobalStateProvider: React.FC<React.PropsWithChildren<{}>> = ({
   const setTranslationEdition = (edition: string) => {
     setTranslationEditionState(edition);
     if (typeof window !== "undefined") {
-      document.cookie = `trans=${encodeURIComponent(edition)}; path=/; max-age=31536000`;
+      document.cookie = `trans_v2=${encodeURIComponent(edition)}; path=/; max-age=31536000`;
     }
   };
 
