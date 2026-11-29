@@ -83,11 +83,8 @@ export default function DrIsrarGlobalPlayer() {
   if (isMinimized) {
     return (
       <div className="fixed bottom-6 right-6 z-[80] flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-card border border-accent/40 shadow-2xl text-foreground animate-in zoom-in-95 duration-200 backdrop-blur-md">
-        <span className="flex h-2.5 w-2.5 relative">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75"></span>
-          <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-accent"></span>
-        </span>
-        <span className="text-xs font-bold">{media.scholarName} ({surahName})</span>
+        <span className="inline-flex rounded-full h-2.5 w-2.5 bg-accent shrink-0" />
+        <span className="text-xs font-bold truncate max-w-[220px]">{media.scholarName} ({surahName})</span>
         <button
           onClick={() => setIsMinimized(false)}
           className="p-1 rounded-full hover:bg-muted text-accent hover:text-accent-foreground transition-colors cursor-pointer"
@@ -134,7 +131,7 @@ export default function DrIsrarGlobalPlayer() {
           <div className="flex items-center gap-2 min-w-0 pointer-events-none">
             <Move size={14} className="text-accent shrink-0" />
             <span className="text-xs font-bold truncate">
-              {media.scholarName} • Surah {surahName}
+              {media.scholarName} • {media.isEpisodeSeries ? surahName : `Surah ${surahName}`}
             </span>
           </div>
 
@@ -185,7 +182,7 @@ export default function DrIsrarGlobalPlayer() {
         <div className="relative w-full aspect-video bg-black">
           <iframe
             src={media.youtubeEmbedUrl}
-            title={`${media.scholarName} ${media.seriesTitle} Surah ${surahName}`}
+            title={`${media.scholarName} ${media.seriesTitle} ${media.isEpisodeSeries ? surahName : `Surah ${surahName}`}`}
             className="absolute inset-0 size-full border-0 pointer-events-auto"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             referrerPolicy="strict-origin-when-cross-origin"

@@ -1,124 +1,450 @@
 {
-  "divine_speech": {
-    "title": "Divine Speech Prologue & Literary Seminars",
-    "description": "Exploration of the literary miracle, coherence, and linguistic beauty of the Quran.",
-    "episodes": [
-      {
-        "title": "Divine Speech Prologue (Part 1)",
-        "videoId": "YR4B-3puOSw"
-      },
-      {
-        "title": "Divine Speech Prologue (Part 2)",
-        "videoId": "5qnTS5jz8Fc"
-      }
-    ]
-  },
-  "juz_amma_playlist": "PLFiWRBiEv9Di5Bd4tbjdOreuYAMRbmv1K",
-  "surahs": {
-    "1": {
-      "title": "Surah Al-Fatihah",
-      "videoId": "wgWO26eifsg",
-      "hasCoverage": true
+  "playlistId": "PLutdSTmJ7bAIufpvOMCG1w7GV2hhF1BxY",
+  "seriesTitle": "The Divine Speech",
+  "seriesSubtitle": "Akhri Moujza — Literary Miracle & Coherence of the Qur'an",
+  "scholarName": "Ustadh Nouman Ali Khan",
+  "language": "Urdu",
+  "episodes": [
+    {
+      "episodeNumber": 1,
+      "videoId": "gASU74OSGeI",
+      "duration": "24:42",
+      "title": "Ep 1: Akhri Moujza Course Introduction",
+      "rawTitle": "[Urdu] Ep 1: Akhri Moujza Course Introduction | Nouman Ali Khan"
     },
-    "2": {
-      "title": "Surah Al-Baqarah",
-      "videoId": "UnJzIXE63jI",
-      "hasCoverage": true
+    {
+      "episodeNumber": 2,
+      "videoId": "qnTZv7uxuiI",
+      "duration": "26:26",
+      "title": "Ep 2: Hidden Pearls of \"Alhamdulillah\"",
+      "rawTitle": "[Urdu] Ep 2: Hidden Pearls of \"Alhamdulillah\" | Akhri Moujza with Nouman Ali Khan"
     },
-    "12": {
-      "title": "Surah Yusuf",
-      "videoId": "r3ak4q52Cmg",
-      "hasCoverage": true
+    {
+      "episodeNumber": 3,
+      "videoId": "OnYBGI9uOC0",
+      "duration": "28:56",
+      "title": "Ep 3: The Main Objective of Surah Al-Fatihah",
+      "rawTitle": "[Urdu] Ep 3: The Main Objective of Surah Al-Fatihah | Akhri Moujza with Nouman Ali Khan"
     },
-    "18": {
-      "title": "Surah Al-Kahf",
-      "videoId": "71cC5woCSl0",
-      "hasCoverage": true
+    {
+      "episodeNumber": 4,
+      "videoId": "yc0KKNDwz1Q",
+      "duration": "20:46",
+      "title": "Ep 4: The Meaning of Ar-Rahman & Ar-Raheem",
+      "rawTitle": "[Urdu] Ep 4: The Meaning of Ar-Rahman & Ar-Raheem | Akhri Moujza with Nouman Ali Khan"
     },
-    "19": {
-      "title": "Surah Maryam",
-      "videoId": "MjQv_dshQYI",
-      "hasCoverage": true
+    {
+      "episodeNumber": 5,
+      "videoId": "YaJ0BHjDEmw",
+      "duration": "25:14",
+      "title": "Ep 5: The Order of Ar-Rahman & Ar-Raheem",
+      "rawTitle": "[Urdu] Ep 5: The Order of Ar-Rahman & Ar-Raheem | Akhri Moujza with Nouman Ali Khan"
     },
-    "20": {
-      "title": "Surah Ta-Ha",
-      "videoId": "yLWFFJxg9pA",
-      "hasCoverage": true
+    {
+      "episodeNumber": 6,
+      "videoId": "35zwWu65OQo",
+      "duration": "28:29",
+      "title": "Ep 6: When Does the Mercy of Ar-Rahman Appear?",
+      "rawTitle": "[Urdu] Ep 6: When Does the Mercy of Ar-Rahman Appear? | Akhri Moujza with Nouman Ali Khan"
     },
-    "24": {
-      "title": "Surah An-Nur",
-      "videoId": "hU4zZQtfGRo",
-      "hasCoverage": true
+    {
+      "episodeNumber": 7,
+      "videoId": "nyJ9Ra3vpOw",
+      "duration": "21:17",
+      "title": "Ep 7: Our Effort & Allah's Help",
+      "rawTitle": "[Urdu] Ep 7: Our Effort & Allah's Help | Akhri Moujza with Nouman Ali Khan"
     },
-    "25": {
-      "title": "Surah Al-Furqan",
-      "videoId": "pUdQx5pCGwA",
-      "hasCoverage": true
+    {
+      "episodeNumber": 8,
+      "videoId": "ULqlsIrlyuM",
+      "duration": "21:57",
+      "title": "Ep 8: Asking Allah For Guidance",
+      "rawTitle": "[Urdu] Ep 8: Asking Allah For Guidance | Akhri Moujza with Nouman Ali Khan"
     },
-    "31": {
-      "title": "Surah Luqman",
-      "videoId": "yLWFFJxg9pA",
-      "hasCoverage": true
+    {
+      "episodeNumber": 9,
+      "videoId": "OocgNHMSZMg",
+      "duration": "29:34",
+      "title": "Ep 9: Guidance vs Knowledge",
+      "rawTitle": "[Urdu] Ep 9: Guidance vs Knowledge | Akhri Moujza with Nouman Ali Khan"
     },
-    "36": {
-      "title": "Surah Yaseen",
-      "videoId": "LxCzKhtWRuY",
-      "hasCoverage": true
+    {
+      "episodeNumber": 10,
+      "videoId": "yYseQ-V_CTk",
+      "duration": "26:48",
+      "title": "Ep 10: Understanding \"Siraat\" in Surah Al-Fatihah",
+      "rawTitle": "[Urdu] Ep 10: Understanding \"Siraat\" in Surah Al-Fatihah | Akhri Moujza with Nouman Ali Khan"
     },
-    "49": {
-      "title": "Surah Al-Hujurat",
-      "videoId": "hU4zZQtfGRo",
-      "hasCoverage": true
+    {
+      "episodeNumber": 11,
+      "videoId": "9MVgeZImG3M",
+      "duration": "26:54",
+      "title": "Ep 11: Those Allah Favored vs Those Astray",
+      "rawTitle": "[Urdu] Ep 11: Those Allah Favored vs Those Astray | Akhri Moujza with Nouman Ali Khan"
     },
-    "55": {
-      "title": "Surah Ar-Rahman",
-      "videoId": "pdsPOqKjcr4",
-      "hasCoverage": true
+    {
+      "episodeNumber": 12,
+      "videoId": "jHupWwHX8Qo",
+      "duration": "21:57",
+      "title": "Ep 12: The Balance of Words & Ayat in Surah Al-Fatihah",
+      "rawTitle": "[Urdu] Ep 12: The Balance of Words & Ayat in Surah Al-Fatihah | Akhri Moujza with Nouman Ali Khan"
     },
-    "56": {
-      "title": "Surah Al-Waqi'ah",
-      "videoId": "_BQIfJKv8F0",
-      "hasCoverage": true
+    {
+      "episodeNumber": 13,
+      "videoId": "4YFQtP1VDMA",
+      "duration": "22:30",
+      "title": "Ep 13: The Importance of Ancient Arabic Idioms",
+      "rawTitle": "[Urdu] Ep 13: The Importance of Ancient Arabic Idioms | Akhri Moujza with Nouman Ali Khan"
     },
-    "57": {
-      "title": "Surah Al-Hadid",
-      "videoId": "XDlIUC9BnUA",
-      "hasCoverage": true
+    {
+      "episodeNumber": 14,
+      "videoId": "xLkW4-jWQXg",
+      "duration": "22:38",
+      "title": "Ep 14: Coolness of the Eyes",
+      "rawTitle": "[Urdu] Ep 14: Coolness of the Eyes | Akhri Moujza with Nouman Ali Khan"
     },
-    "67": {
-      "title": "Surah Al-Mulk",
-      "videoId": "LIbGykosIbw",
-      "hasCoverage": true
+    {
+      "episodeNumber": 15,
+      "videoId": "v-dtaB3VhvU",
+      "duration": "22:55",
+      "title": "Ep 15: Humility To Our Parents",
+      "rawTitle": "[Urdu] Ep 15: Humility To Our Parents | Akhri Moujza with Nouman Ali Khan"
     },
-    "68": {
-      "title": "Surah Al-Qalam",
-      "videoId": "2yBazx7TPMg",
-      "hasCoverage": true
+    {
+      "episodeNumber": 16,
+      "videoId": "Rrrfw0cMxas",
+      "duration": "27:45",
+      "title": "Ep 16: Throwing Pebbles in the Dark",
+      "rawTitle": "[Urdu] Ep 16: Throwing Pebbles in the Dark | Akhri Moujza with Nouman Ali Khan"
     },
-    "78": {
-      "title": "Surah An-Naba",
-      "videoId": "WNVU0JpHSzw",
-      "hasCoverage": true
+    {
+      "episodeNumber": 17,
+      "videoId": "l3fDVKiKx9A",
+      "duration": "22:23",
+      "title": "Ep 17: Affecting & Being Affected By Emotions",
+      "rawTitle": "[Urdu] Ep 17: Affecting & Being Affected By Emotions | Akhri Moujza with Nouman Ali Khan"
     },
-    "97": {
-      "title": "Surah Al-Qadr",
-      "videoId": "5sWAyGRQ0-k",
-      "hasCoverage": true
+    {
+      "episodeNumber": 18,
+      "videoId": "n2KRDkgxTxY",
+      "duration": "26:14",
+      "title": "Ep 18: The Precise Use of Words in the Quran",
+      "rawTitle": "[Urdu] Ep 18: The Precise Use of Words in the Quran | Akhri Moujza with Nouman Ali Khan"
     },
-    "98": {
-      "title": "Surah Al-Bayyinah",
-      "videoId": "n0YN7mczYE8",
-      "hasCoverage": true
+    {
+      "episodeNumber": 19,
+      "videoId": "1ShBh25Xjas",
+      "duration": "24:01",
+      "title": "Ep 19: Comparison of Heaven & Hell in the Quran",
+      "rawTitle": "[Urdu] Ep 19: Comparison of Heaven & Hell in the Quran | Akhri Moujza with Nouman Ali Khan"
     },
-    "103": {
-      "title": "Surah Al-Asr",
-      "videoId": "tFtk9OxlWlc",
-      "hasCoverage": true
+    {
+      "episodeNumber": 20,
+      "videoId": "IprH-5a5g1k",
+      "duration": "42:39",
+      "title": "Ep 20: Race Towards Forgiveness from Your Lord",
+      "rawTitle": "[Urdu] Ep 20: Race Towards Forgiveness from Your Lord | Akhri Moujza with Nouman Ali Khan"
     },
-    "112": {
-      "title": "Surah Al-Ikhlas",
-      "videoId": "cV2Vf5SesgU",
-      "hasCoverage": true
+    {
+      "episodeNumber": 21,
+      "videoId": "CyKCVBQeZmM",
+      "duration": "28:54",
+      "title": "Ep 21: Allah Strengthened Her Heart",
+      "rawTitle": "[Urdu] Ep 21: Allah Strengthened Her Heart | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 22,
+      "videoId": "nyj7_Qr91nY",
+      "duration": "30:33",
+      "title": "Ep 22: How Allah Honors His Prophet ﷺ",
+      "rawTitle": "[Urdu] Ep 22: How Allah Honors His Prophet ﷺ | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 23,
+      "videoId": "fRPaPSA0Rrs",
+      "duration": "31:00",
+      "title": "Ep 23: How Allah Protects the Quran",
+      "rawTitle": "[Urdu] Ep 23: How Allah Protects the Quran | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 24,
+      "videoId": "Lr9T9R48Afg",
+      "duration": "21:51",
+      "title": "Ep 24: Journey Through Time & Space",
+      "rawTitle": "[Urdu] Ep 24: Journey Through Time & Space | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 25,
+      "videoId": "_cJrCtdUkbE",
+      "duration": "27:15",
+      "title": "Ep 25: Allah's Perfect Vision & History In the Quran",
+      "rawTitle": "[Urdu] Ep 25: Allah's Perfect Vision & History In the Quran | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 26,
+      "videoId": "XGiLvEd9K1g",
+      "duration": "30:34",
+      "title": "Ep 26: The Use of 'We' for Allah In the Quran",
+      "rawTitle": "[Urdu] Ep 26: The Use of 'We' for Allah In the Quran | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 27,
+      "videoId": "5z3a3NCzsk0",
+      "duration": "28:42",
+      "title": "Ep 27: The Reward for Being Patient",
+      "rawTitle": "[Urdu] Ep 27: The Reward for Being Patient | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 28,
+      "videoId": "VKpCiU1pG1Q",
+      "duration": "18:51",
+      "title": "Ep 28: Sentence Structure & Pronouns in the Quran",
+      "rawTitle": "[Urdu] Ep 28: Sentence Structure & Pronouns in the Quran | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 29,
+      "videoId": "qSBo5B5YJ64",
+      "duration": "22:22",
+      "title": "Ep 29: A Whiff of Punishment",
+      "rawTitle": "[Urdu] Ep 29: A Whiff of Punishment | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 30,
+      "videoId": "bKGy8Nt_Pc8",
+      "duration": "24:14",
+      "title": "Ep 30: From Darkness Towards Light",
+      "rawTitle": "[Urdu] Ep 30: From Darkness Towards Light | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 31,
+      "videoId": "Wjq2_qyfxIA",
+      "duration": "22:33",
+      "title": "Ep 31: How to Talk About Allah",
+      "rawTitle": "[Urdu] Ep 31: How to Talk About Allah | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 32,
+      "videoId": "Irt5Nuy62RM",
+      "duration": "29:31",
+      "title": "Ep 32: Ism vs Fi’l",
+      "rawTitle": "[Urdu] Ep 32: Ism vs Fi’l | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 33,
+      "videoId": "iQ0PBxP8g4M",
+      "duration": "26:47",
+      "title": "Ep 33: Sequences in Quranic Discourse",
+      "rawTitle": "[Urdu] Ep 33: Sequences in Quranic Discourse | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 34,
+      "videoId": "45rqB88VjyM",
+      "duration": "23:59",
+      "title": "Ep 34: How Well He Sees and Hears",
+      "rawTitle": "[Urdu] Ep 34: How Well He Sees and Hears | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 35,
+      "videoId": "9RlItLSV9Vw",
+      "duration": "18:45",
+      "title": "Ep 35: The Religion and Worldly Matters",
+      "rawTitle": "[Urdu] Ep 35: The Religion and Worldly Matters | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 36,
+      "videoId": "DMbp524DlYc",
+      "duration": "23:12",
+      "title": "Ep 36: Contextualized Sequences of Words in the Quran",
+      "rawTitle": "[Urdu] Ep 36: Contextualized Sequences of Words in the Quran | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 37,
+      "videoId": "CA8KH9gijv8",
+      "duration": "26:31",
+      "title": "Ep 37: What Is With Allah Is Better",
+      "rawTitle": "[Urdu] Ep 37: What Is With Allah Is Better | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 38,
+      "videoId": "jnUc21By4lU",
+      "duration": "27:12",
+      "title": "Ep 38: Al-Malik, Al-Quddus, Al-Aziz, Al-Hakeem",
+      "rawTitle": "[Urdu] Ep 38: Al-Malik, Al-Quddus, Al-Aziz, Al-Hakeem | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 39,
+      "videoId": "8SEdpMMjiyA",
+      "duration": "29:30",
+      "title": "Ep 39: What Is Righteousness?",
+      "rawTitle": "[Urdu] Ep 39: What Is Righteousness? | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 40,
+      "videoId": "LY53gobuqT0",
+      "duration": "17:46",
+      "title": "Ep 40: Two Groups of Believers Fight",
+      "rawTitle": "[Urdu] Ep 40: Two Groups of Believers Fight | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 41,
+      "videoId": "4C-CAkr4fZw",
+      "duration": "26:18",
+      "title": "Ep 41: An Introduction to Oaths in the Quran",
+      "rawTitle": "[Urdu] Ep 41: An Introduction to Oaths in the Quran | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 42,
+      "videoId": "Drwbn2S23bE",
+      "duration": "32:18",
+      "title": "Ep 42: Example of Oaths in the Quran",
+      "rawTitle": "[Urdu] Ep 42: Example of Oaths in the Quran | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 43,
+      "videoId": "V94oOZSRpVQ",
+      "duration": "27:40",
+      "title": "Ep 43: Man Was Created in the Best Form",
+      "rawTitle": "[Urdu] Ep 43: Man Was Created in the Best Form | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 44,
+      "videoId": "JYiVlsA4VLM",
+      "duration": "28:43",
+      "title": "Ep 44: The Use of \"Examples\" in the Quran",
+      "rawTitle": "[Urdu] Ep 44: The Use of \"Examples\" in the Quran | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 45,
+      "videoId": "2b5tJ_1VIvQ",
+      "duration": "28:38",
+      "title": "Ep 45: Weak are the Seeker & The Sought",
+      "rawTitle": "[Urdu] Ep 45: Weak are the Seeker & The Sought | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 46,
+      "videoId": "wYBs-hVZsqE",
+      "duration": "16:41",
+      "title": "Ep 46: How Allah Sets Forth Examples",
+      "rawTitle": "[Urdu] Ep 46: How Allah Sets Forth Examples | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 47,
+      "videoId": "8wOEEnQ3Icw",
+      "duration": "23:19",
+      "title": "Ep 47: Five Stages of Worldly Life",
+      "rawTitle": "[Urdu] Ep 47: Five Stages of Worldly Life | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 48,
+      "videoId": "s90FT5dhonw",
+      "duration": "31:46",
+      "title": "Ep 48: Intellectual and Spiritual Aspects of the Quran",
+      "rawTitle": "[Urdu] Ep 48: Intellectual and Spiritual Aspects of the Quran | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 49,
+      "videoId": "-xjmulvUS7Q",
+      "duration": "23:12",
+      "title": "Ep 49: Imagery in the Quran",
+      "rawTitle": "[Urdu] Ep 49: Imagery in the Quran | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 50,
+      "videoId": "ulSPcmWCkZE",
+      "duration": "27:38",
+      "title": "Ep 50: Hyper-Individualism and Hyper-Comparison",
+      "rawTitle": "[Urdu] Ep 50: Hyper-Individualism and Hyper-Comparison | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 51,
+      "videoId": "muEOGLUkni0",
+      "duration": "24:23",
+      "title": "Ep 51: Non-Arabic Names in the Quran",
+      "rawTitle": "[Urdu] Ep 51: Non-Arabic Names in the Quran | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 52,
+      "videoId": "d6Z-a92NnkY",
+      "duration": "25:37",
+      "title": "Ep 52: Quranic Idioms",
+      "rawTitle": "[Urdu] Ep 52: Quranic Idioms | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 53,
+      "videoId": "auSVTtniZ-w",
+      "duration": "32:08",
+      "title": "Ep 53: The Quran's Criticism of Logical Fallacies",
+      "rawTitle": "[Urdu] Ep 53: The Quran's Criticism of Logical Fallacies | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 54,
+      "videoId": "MDYDsF6mTlU",
+      "duration": "24:14",
+      "title": "Ep 54: The Placement of Quranic Stories",
+      "rawTitle": "[Urdu] Ep 54: The Placement of Quranic Stories | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 55,
+      "videoId": "SCqDg3Rwzv8",
+      "duration": "28:53",
+      "title": "Ep 55: The Organization of the Quran",
+      "rawTitle": "[Urdu] Ep 55: The Organization of the Quran | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 56,
+      "videoId": "g1kZqwCiw_E",
+      "duration": "21:52",
+      "title": "Ep 56: Connecting the Endings & Beginnings of Surahs",
+      "rawTitle": "[Urdu] Ep 56: Connecting the Endings & Beginnings of Surahs | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 57,
+      "videoId": "ZJ6xsKXiegk",
+      "duration": "23:25",
+      "title": "Ep 57: Literal & Semantic Correlations in a Surah",
+      "rawTitle": "[Urdu] Ep 57: Literal & Semantic Correlations in a Surah | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 58,
+      "videoId": "hD8Djs8nkhE",
+      "duration": "25:43",
+      "title": "Ep 58: The Interrelationship of Quranic Surahs",
+      "rawTitle": "[Urdu] Ep 58: The Interrelationship of Quranic Surahs | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 59,
+      "videoId": "aR12lq-O_9U",
+      "duration": "28:44",
+      "title": "Ep 59: How Quranic Surahs Start and End (The Connection)",
+      "rawTitle": "[Urdu] Ep 59: How Quranic Surahs Start and End (The Connection) | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 60,
+      "videoId": "pJR632-E1-k",
+      "duration": "32:31",
+      "title": "Ep 60: Breaking the Walls",
+      "rawTitle": "[Urdu] Ep 60: Breaking the Walls | Akhri Moujza with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 61,
+      "videoId": "OciQ3Fm4yAA",
+      "duration": "6:14",
+      "title": "All We Got Was a Glimpse...",
+      "rawTitle": "[Urdu] All We Got Was a Glimpse... | Akhri Moujza Final Episode Preview with Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 62,
+      "videoId": "N_iZSAGOSf8",
+      "duration": "3:48",
+      "title": "Finding Nemo (Storytelling Techniques)",
+      "rawTitle": "[Urdu] Finding Nemo (Storytelling Techniques) | Akhri Moujza Final Episode Preview | Nouman Ali Khan"
+    },
+    {
+      "episodeNumber": 63,
+      "videoId": "XkoemM1wrt4",
+      "duration": "1:51:45",
+      "title": "Last Episode: The Actual Miracle of The Quran",
+      "rawTitle": "[Urdu] Last Episode: The Actual Miracle of The Quran | Akhri Moujza with Nouman Ali Khan"
     }
-  }
+  ]
 }

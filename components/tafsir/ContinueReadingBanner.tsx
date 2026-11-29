@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { BookOpen, ArrowRight, Bookmark, Clock } from "lucide-react";
 import { getLastReadTafsir, LastReadTafsir } from "@/lib/readerStorage";
+import { isNoumanAuthor } from "@/lib/scholarMedia";
 import { cn } from "@/lib/utils";
 
 interface ContinueReadingBannerProps {
@@ -24,6 +25,8 @@ export default function ContinueReadingBanner({
   }, []);
 
   if (!lastRead) return null;
+
+  const isDivineSpeech = isNoumanAuthor(lastRead.authorId, undefined, lastRead.authorName);
 
   const timeAgo = (timestamp: number) => {
     const diff = Date.now() - timestamp;
@@ -61,7 +64,7 @@ export default function ContinueReadingBanner({
               </span>
             </div>
             <h4 className="text-base sm:text-lg font-semibold text-foreground leading-tight truncate mt-0.5">
-              {lastRead.surahName} : Ayah {lastRead.ayahNumber}
+              {isDivineSpeech ? lastRead.surahName : `${lastRead.surahName} : Ayah ${lastRead.ayahNumber}`}
             </h4>
             <p className="text-xs text-muted-foreground truncate mt-0.5">
               {lastRead.authorName.replace(/\s*\([^)]*\)\s*$/, "").trim()}
@@ -75,7 +78,7 @@ export default function ContinueReadingBanner({
           onClick={() => onContinue(lastRead)}
           className="group inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground text-xs sm:text-sm font-medium transition-opacity hover:opacity-90 cursor-pointer shrink-0"
         >
-          <span>Resume Reading</span>
+          <span>{isDivineSpeech ? "Resume Lecture" : "Resume Reading"}</span>
           <ArrowRight className="size-4 group-hover:translate-x-0.5 transition-transform" />
         </button>
       </div>
