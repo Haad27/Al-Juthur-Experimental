@@ -24,7 +24,7 @@ export default function FloatingAskScholarButton({
 
   return (
     <AnimatePresence>
-      {isVisible && (
+      {isVisible && showNav && (
         <motion.div
           initial={{ opacity: 0, y: 30, scale: 0.85 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -32,9 +32,7 @@ export default function FloatingAskScholarButton({
           transition={{ type: "spring", stiffness: 300, damping: 25 }}
           className={cn(
             "fixed right-4 md:right-6 z-[90] flex items-center justify-center transition-all duration-300",
-            showNav 
-              ? "bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] md:bottom-6"
-              : "bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] md:bottom-6",
+            "bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] md:bottom-6",
             className
           )}
         >

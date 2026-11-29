@@ -1001,13 +1001,13 @@ export default function DrIsrarMediaCard({
             isAiChatOpen
               ? "hidden lg:flex bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] lg:left-[19rem] lg:right-[calc(420px+1rem)] xl:right-[calc(450px+6rem)]"
               : scholarId === "farhat"
-              ? "bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] left-3 right-3 sm:bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:left-6 sm:right-[5.25rem] md:left-[17.25rem] md:right-[9rem] lg:left-[19.5rem] lg:right-[9.5rem]"
-              : "bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] left-3 right-3 sm:bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] sm:left-[5.25rem] sm:right-[5.25rem] md:left-[21rem] md:right-[9rem] lg:left-[23.25rem] lg:right-[9.5rem]"
+              ? "bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] left-4 right-[4.75rem] sm:left-6 sm:right-[5.25rem] md:left-[17.25rem] md:right-[9rem] lg:left-[19.5rem] lg:right-[9.5rem]"
+              : "bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] left-[4.75rem] right-[4.75rem] sm:left-[5.25rem] sm:right-[5.25rem] md:left-[21rem] md:right-[9rem] lg:left-[23.25rem] lg:right-[9.5rem]"
           )}
         >
-          <div className="pointer-events-auto w-full max-w-[540px] rounded-2xl border border-border bg-card/95 backdrop-blur-md shadow-xl overflow-hidden animate-in fade-in duration-200">
+          <div className="pointer-events-auto w-full max-w-[540px] h-12 sm:h-auto rounded-full sm:rounded-2xl border border-border bg-card/95 backdrop-blur-md shadow-xl overflow-hidden animate-in fade-in duration-200 flex flex-col justify-center">
             {/* Thin Interactive Progress Strip at Top */}
-            <div className="relative w-full h-1.5 bg-muted">
+            <div className="relative w-full h-1 sm:h-1.5 bg-muted shrink-0">
               <div
                 className="h-full bg-accent transition-all duration-150"
                 style={{ width: `${Math.round(progressRatio * 100)}%` }}
@@ -1023,7 +1023,7 @@ export default function DrIsrarMediaCard({
               />
             </div>
 
-            <div className="px-2.5 sm:px-3 py-2 flex items-center justify-between gap-2">
+            <div className="px-3 py-1 sm:px-3 sm:py-2 flex items-center justify-between gap-1.5 sm:gap-2 flex-1 min-w-0">
               {/* Left: Scholar + Part & Ayah Info */}
               <div className="flex items-center gap-2 min-w-0 flex-1">
                 <div className="hidden lg:block relative size-9 rounded-xl overflow-hidden border border-border shrink-0 bg-accent/10">
@@ -1038,7 +1038,7 @@ export default function DrIsrarMediaCard({
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-foreground truncate">
+                  <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-foreground truncate leading-tight">
                     <span className="truncate">
                       {totalParts > 1
                         ? `Part ${selectedPartIndex + 1}/${totalParts}${
@@ -1048,7 +1048,7 @@ export default function DrIsrarMediaCard({
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground truncate">
+                  <div className="flex items-center gap-1.5 text-[9px] sm:text-[10px] text-muted-foreground truncate leading-tight">
                     <span className="font-mono shrink-0">
                       {formatTime(currentTime)} / {duration ? formatTime(duration) : "--:--"}
                     </span>
@@ -1057,7 +1057,7 @@ export default function DrIsrarMediaCard({
                       <button
                         type="button"
                         onClick={() => selectPart(matchedPartIndex, true)}
-                        className="text-accent font-semibold hover:underline truncate cursor-pointer"
+                        className="hidden sm:inline text-accent font-semibold hover:underline truncate cursor-pointer"
                       >
                         • {media.audioParts[matchedPartIndex].shortLabel} (
                         {media.audioParts[matchedPartIndex].rangeLabel?.replace("Ayah ", "")})
@@ -1066,12 +1066,12 @@ export default function DrIsrarMediaCard({
                       <button
                         type="button"
                         onClick={seekToEstimatedAyah}
-                        className="text-accent font-semibold hover:underline truncate cursor-pointer"
+                        className="hidden sm:inline text-accent font-semibold hover:underline truncate cursor-pointer"
                       >
                         • ~Ayah {activeAyah} ({formatTime(estimatedSeekTime)})
                       </button>
                     ) : isNearPartEnd && nextPart ? (
-                      <span className="text-accent truncate">• Next: {nextPart.shortLabel}</span>
+                      <span className="hidden sm:inline text-accent truncate">• Next: {nextPart.shortLabel}</span>
                     ) : null}
                   </div>
                 </div>
@@ -1084,7 +1084,7 @@ export default function DrIsrarMediaCard({
                     type="button"
                     onClick={() => selectPart(selectedPartIndex - 1, isPlaying)}
                     disabled={selectedPartIndex <= 0}
-                    className="p-1 sm:p-1.5 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                    className="hidden sm:inline-flex p-1.5 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
                     title="Previous Part"
                   >
                     <SkipBack size={13} />
@@ -1095,15 +1095,15 @@ export default function DrIsrarMediaCard({
                   type="button"
                   onClick={togglePlay}
                   disabled={isLoadingAudio}
-                  className="inline-flex items-center gap-1 p-2 lg:px-2.5 lg:py-1.5 rounded-xl bg-accent text-accent-foreground font-bold text-xs shadow-sm hover:bg-accent/90 transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1 size-7 sm:size-auto sm:p-2 lg:px-2.5 lg:py-1.5 rounded-full sm:rounded-xl bg-accent text-accent-foreground font-bold text-xs shadow-sm hover:bg-accent/90 transition-colors cursor-pointer shrink-0"
                   title={isPlaying ? "Pause Lecture" : "Play Lecture"}
                 >
                   {isLoadingAudio ? (
-                    <Loader2 size={13} className="animate-spin" />
+                    <Loader2 size={12} className="animate-spin" />
                   ) : isPlaying ? (
-                    <Pause size={13} />
+                    <Pause size={12} />
                   ) : (
-                    <Play size={13} className="fill-current" />
+                    <Play size={12} className="fill-current" />
                   )}
                   <span className="hidden lg:inline">
                     {isPlaying ? "Pause" : totalParts > 1 ? `Part ${selectedPartIndex + 1}` : "Play"}
@@ -1115,7 +1115,7 @@ export default function DrIsrarMediaCard({
                     type="button"
                     onClick={() => selectPart(selectedPartIndex + 1, isPlaying)}
                     disabled={selectedPartIndex >= totalParts - 1}
-                    className="p-1 sm:p-1.5 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                    className="hidden sm:inline-flex p-1.5 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
                     title="Next Part"
                   >
                     <SkipForward size={13} />
@@ -1125,7 +1125,7 @@ export default function DrIsrarMediaCard({
                 <button
                   type="button"
                   onClick={() => launchVideo("floating")}
-                  className="p-1 sm:p-1.5 rounded-lg hover:bg-muted text-accent transition-colors cursor-pointer"
+                  className="p-1 sm:p-1.5 rounded-full sm:rounded-lg hover:bg-muted text-accent transition-colors cursor-pointer"
                   title="Pop out Video"
                 >
                   <Youtube size={14} />
@@ -1134,7 +1134,7 @@ export default function DrIsrarMediaCard({
                 <button
                   type="button"
                   onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                  className="p-1 sm:p-1.5 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                  className="hidden sm:inline-flex p-1.5 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                   title="Scroll up to full Lecture Card"
                 >
                   <ArrowUp size={13} />
@@ -1144,7 +1144,7 @@ export default function DrIsrarMediaCard({
                   <button
                     type="button"
                     onClick={() => setMiniBarDismissed(true)}
-                    className="p-1 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                    className="p-1 rounded-full sm:rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                     title="Hide bar"
                   >
                     <X size={13} />

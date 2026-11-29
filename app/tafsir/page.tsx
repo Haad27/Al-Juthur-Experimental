@@ -12,6 +12,7 @@ import TafsirTextRenderer from "@/components/tafsir/TafsirTextRenderer";
 import { amiriquran, inter } from "@/app/fonts";
 import AyahChatSidebar from "@/components/ai/AyahChatSidebar";
 import FloatingAskScholarButton from "@/components/ai/FloatingAskScholarButton";
+import useScrollDirection from "@/hooks/useScrollDirection";
 import AyahWheelPickerModal from "@/components/tafsir/AyahWheelPickerModal";
 import ContinueReadingBanner from "@/components/tafsir/ContinueReadingBanner";
 import AppHeader from "@/components/layout/AppHeader";
@@ -645,6 +646,7 @@ function TafsirContent() {
   const progressTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const [topNavVisible, setTopNavVisible] = useState<boolean>(true);
+  const showScrollFabs = useScrollDirection();
   const [readingMode, setReadingMode] = useState<"vertical" | "horizontal">("vertical");
   const ayahRefs = useRef<(HTMLDivElement | null)[]>([]);
   const lastScrollYRef = useRef<number>(0);
@@ -2201,7 +2203,14 @@ function TafsirContent() {
         />
 
         {!aiChatContext && !isDivineSpeech && !(activeAuthor && isDrFarhatAuthor(activeAuthor.id, activeAuthor.authorName, activeAuthor.name)) && (
-          <div className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] left-4 sm:left-6 md:left-[calc(16rem+1.25rem)] lg:left-[calc(18rem+1.5rem)] z-40 flex flex-col items-start gap-3 transition-all duration-200">
+          <div
+            className={cn(
+              "fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] left-4 sm:left-6 md:left-[calc(16rem+1.25rem)] lg:left-[calc(18rem+1.5rem)] z-40 flex flex-col items-start gap-3 transition-all duration-300",
+              showScrollFabs
+                ? "translate-y-0 opacity-100 scale-100"
+                : "translate-y-8 opacity-0 scale-90 pointer-events-none"
+            )}
+          >
 
             {/* Highlight Tips Tooltip */}
             {isToolsMenuOpen && (
