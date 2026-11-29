@@ -26,7 +26,11 @@ import { useGlobalState } from "@/lib/providers/GlobalStatesProvider";
 import { fetchAyahAudio } from "@/api/api";
 import { useAudioStore, AudioMode, TranslationAudioLang } from "@/lib/stores/audioStore";
 import { getGlobalAyahNumber } from "@/lib/surahsData";
+import { ALL_TRANSLATION_OPTIONS } from "@/lib/translationsManifest";
 import useScrollDirection from "@/hooks/useScrollDirection";
+
+const DEFAULT_ENGLISH_TRANSLATION = "203"; // Al-Hilali & Khan
+const DEFAULT_URDU_TRANSLATION = "234"; // Fatah Muhammad Jalandhari
 
 interface SurahPlayerProps {
   surahNumber: number;
@@ -45,8 +49,45 @@ export default function SurahPlayer({
   router,
   aiChatContext,
 }: SurahPlayerProps) {
-  const { mistakeDetection, selectedReciter, setSelectedReciter, isWordDialogVisible } = useGlobalState();
+  const {
+    mistakeDetection,
+    selectedReciter,
+    setSelectedReciter,
+    isWordDialogVisible,
+    translationEdition,
+    setTranslationEdition,
+    showTranslation,
+    setShowTranslation,
+  } = useGlobalState();
   const audioStore = useAudioStore();
+
+  const syncWrittenTranslationForLang = (lang: TranslationAudioLang) => {
+    if (lang === "ur") {
+      const currentOpt = ALL_TRANSLATION_OPTIONS.find(
+        (opt) => opt.identifier === translationEdition
+      );
+      const isAlreadyUrdu =
+        currentOpt &&
+        (currentOpt.languageCode.toLowerCase() === "urdu" ||
+          currentOpt.languageCode.toLowerCase() === "ur" ||
+          currentOpt.languageLabel.toLowerCase() === "urdu");
+      if (!isAlreadyUrdu) {
+        setTranslationEdition(DEFAULT_URDU_TRANSLATION);
+      }
+    } else {
+      if (translationEdition !== DEFAULT_ENGLISH_TRANSLATION) {
+        setTranslationEdition(DEFAULT_ENGLISH_TRANSLATION);
+      }
+    }
+    if (!showTranslation) {
+      setShowTranslation(true);
+    }
+  };
+
+  const handleSelectTranslationLang = (lang: TranslationAudioLang) => {
+    audioStore.setTranslationAudioLang(lang);
+    syncWrittenTranslationForLang(lang);
+  };
 
   const [reciters, setReciters] = useState<any[]>([]);
 
@@ -338,6 +379,10 @@ export default function SurahPlayer({
     const handleChangeAyah = (e: any) => {
       const targetAyah = e.detail?.ayah;
       if (typeof targetAyah === "number" && targetAyah >= 1 && targetAyah <= lastAyahNumber) {
+        if (audioStore.audioMode === "both" || audioStore.audioMode === "translation") {
+          syncWrittenTranslationForLang(audioStore.translationAudioLang);
+        }
+
         if (!audioStore.hasChosenAudioMode) {
           setShowModeSelection(true);
           setMobileFabOpen(true);
@@ -366,7 +411,7 @@ export default function SurahPlayer({
       window.removeEventListener("pausePlayerAudio", handlePausePlayer);
       window.removeEventListener("changePlayerAyah", handleChangeAyah);
     };
-  }, [lastAyahNumber, audioStore.hasChosenAudioMode, audioStore.audioMode]);
+  }, [lastAyahNumber, audioStore.hasChosenAudioMode, audioStore.audioMode, audioStore.translationAudioLang, translationEdition, showTranslation]);
 
   // Audio Controls
   const handlePlayPause = () => {
@@ -392,6 +437,9 @@ export default function SurahPlayer({
 
   const handleSelectModeAndProceed = (mode: AudioMode) => {
     audioStore.setAudioMode(mode);
+    if (mode === "both" || mode === "translation") {
+      syncWrittenTranslationForLang(audioStore.translationAudioLang);
+    }
     setPhase(mode === "translation" ? "translation" : "arabic");
     setShowModeSelection(false);
     setPlaying(true);
@@ -511,7 +559,13 @@ export default function SurahPlayer({
       {/* Floating Action Button (FAB) (Mobile + Desktop) */}
       <motion.button
         type="button"
-        onClick={() => setMobileFabOpen((prev) => !prev)}
+        onClick={() => {
+          const nextOpen = !mobileFabOpen;
+          setMobileFabOpen(nextOpen);
+          if (nextOpen && (audioStore.audioMode === "both" || audioStore.audioMode === "translation")) {
+            syncWrittenTranslationForLang(audioStore.translationAudioLang);
+          }
+        }}
         whileTap={{ scale: 0.92 }}
         className={cn(
           "fixed z-[9999] size-11 md:size-12 rounded-full backdrop-blur-md flex items-center justify-center transition-all duration-300 ease-in-out cursor-pointer select-none border shadow-md",
@@ -675,7 +729,7 @@ export default function SurahPlayer({
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
-                      onClick={() => audioStore.setTranslationAudioLang("en")}
+                      onClick={() => handleSelectTranslationLang("en")}
                       className={cn(
                         "py-1.5 px-2 rounded-lg text-xs font-medium border text-center transition cursor-pointer",
                         audioStore.translationAudioLang === "en"
@@ -687,7 +741,7 @@ export default function SurahPlayer({
                     </button>
                     <button
                       type="button"
-                      onClick={() => audioStore.setTranslationAudioLang("ur")}
+                      onClick={() => handleSelectTranslationLang("ur")}
                       className={cn(
                         "py-1.5 px-2 rounded-lg text-xs font-medium border text-center transition cursor-pointer font-urdu",
                         audioStore.translationAudioLang === "ur"
@@ -706,6 +760,9 @@ export default function SurahPlayer({
                 type="button"
                 onClick={() => {
                   audioStore.setHasChosenAudioMode(true);
+                  if (audioStore.audioMode === "both" || audioStore.audioMode === "translation") {
+                    syncWrittenTranslationForLang(audioStore.translationAudioLang);
+                  }
                   setShowModeSelection(false);
                   setPlaying(true);
                 }}
@@ -762,7 +819,10 @@ export default function SurahPlayer({
                 </button>
                 <button
                   type="button"
-                  onClick={() => audioStore.setAudioMode("both")}
+                  onClick={() => {
+                    audioStore.setAudioMode("both");
+                    syncWrittenTranslationForLang(audioStore.translationAudioLang);
+                  }}
                   className={cn(
                     "py-1 rounded-lg text-[11px] font-medium transition cursor-pointer",
                     audioStore.audioMode === "both"
@@ -774,7 +834,10 @@ export default function SurahPlayer({
                 </button>
                 <button
                   type="button"
-                  onClick={() => audioStore.setAudioMode("translation")}
+                  onClick={() => {
+                    audioStore.setAudioMode("translation");
+                    syncWrittenTranslationForLang(audioStore.translationAudioLang);
+                  }}
                   className={cn(
                     "py-1 rounded-lg text-[11px] font-medium transition cursor-pointer",
                     audioStore.audioMode === "translation"
@@ -793,7 +856,7 @@ export default function SurahPlayer({
                   <div className="flex gap-1">
                     <button
                       type="button"
-                      onClick={() => audioStore.setTranslationAudioLang("en")}
+                      onClick={() => handleSelectTranslationLang("en")}
                       className={cn(
                         "px-2 py-0.5 rounded text-[10px] font-medium transition cursor-pointer border",
                         audioStore.translationAudioLang === "en"
@@ -805,7 +868,7 @@ export default function SurahPlayer({
                     </button>
                     <button
                       type="button"
-                      onClick={() => audioStore.setTranslationAudioLang("ur")}
+                      onClick={() => handleSelectTranslationLang("ur")}
                       className={cn(
                         "px-2 py-0.5 rounded text-[10px] font-medium transition cursor-pointer border font-urdu",
                         audioStore.translationAudioLang === "ur"
